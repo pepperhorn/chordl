@@ -202,6 +202,10 @@ export default function Examples({ uiTheme }: { uiTheme: UIThemeMode }) {
             <GuitarChordStrip chords={MINI_FRAME_CHORDS} />
             <h3 className="example-label" style={{ marginTop: "1rem" }}>Horizontal</h3>
             <GuitarChordStrip chords={MINI_FRAME_CHORDS} orientation="horizontal" />
+            <h3 className="example-label" style={{ marginTop: "1rem" }}>Vertical with tuning</h3>
+            <GuitarChordStrip chords={MINI_FRAME_CHORDS} showTuning />
+            <h3 className="example-label" style={{ marginTop: "1rem" }}>Horizontal with tuning</h3>
+            <GuitarChordStrip chords={MINI_FRAME_CHORDS} orientation="horizontal" showTuning />
           </UIThemeProvider>
         </section>
         <Collapsible title="Define Your Look & Feel">

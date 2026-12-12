@@ -3,7 +3,7 @@ import { useEffect, useRef, useState } from "react";
 import { FretLabelPosition, Orientation, SVGuitarChord } from "svguitar";
 import { styleFrameLines } from "../frameLines";
 import { alignHorizontalFrame } from "../frameOrientation";
-import type { ChordSettings } from "svguitar";
+import type { Chord, ChordSettings } from "svguitar";
 import { DEFAULT_PLAYBACK_HIGHLIGHT_COLOR } from "@pepperhorn/chordl-core";
 import { useUITheme } from "../ui-theme";
 
@@ -14,6 +14,7 @@ const MINI_SETTINGS = {
   fretLabelFontSize: 34,
   fingerSize: 0.76,
   fingerTextSize: 37,
+  tuningsFontSize: 44,
   titleFontSize: 58,
   sidePadding: 0.18,
   fretSize: 1,
@@ -23,31 +24,82 @@ const MINI_SETTINGS = {
   showFretMarkers: false,
 } satisfies ChordSettings;
 
+const HORIZONTAL_MINI_WIDTH = 125;
+const HORIZONTAL_MINI_VIEWBOX_WIDTH = 500;
 const STANDARD_GUITAR_TUNING = ["E", "A", "D", "G", "B", "E"];
 
 export function miniFrameWidth(orientation: FrameOrientation, scale: number): number {
-  return (orientation === "horizontal" ? 125 : 90) * scale;
+  return (orientation === "horizontal" ? HORIZONTAL_MINI_WIDTH : 90) * scale;
 }
 
-/** Keep at least four fret rows and fit every fretted note in the shape. */
+/**
+ * Four frets give the player a recognizable neck even for a one-fret shape
+ * (#52). All-open shapes use the instrument's default window.
+ */
 export function fretWindowFor(positionFrets: number[], defaultFrets: number): number {
   const usedFrets = positionFrets.filter((fret) => fret > 0);
   return Math.max(4, usedFrets.length > 0 ? Math.max(...usedFrets) : defaultFrets);
 }
 
-function positionHorizontalMiniTitle(el: HTMLElement) {
+function layoutMiniFrame(el: HTMLElement, chord: Chord, settings: ChordSettings, horizontal: boolean, scale: number) {
   const svg = el.querySelector("svg");
-  const title = svg?.querySelector<SVGTextElement>("text.title");
-  if (!svg || !title?.textContent) return;
+  if (!svg) return;
+  const [, , drawnWidth, drawnHeight] = svg.getAttribute("viewBox")!.split(/\s+/).map(Number);
+  const hasNut = (chord.position ?? settings.position ?? 1) <= 1 && !settings.noPosition;
+  const nutOffset = hasNut ? (settings.nutWidth ?? MINI_SETTINGS.nutWidth) - (settings.strokeWidth ?? MINI_SETTINGS.strokeWidth) : 0;
+  const tuning = [...svg.querySelectorAll<SVGTextElement>("text.tuning")];
+  const title = chord.title ?? settings.title;
+  const titleSize = settings.titleFontSize ?? MINI_SETTINGS.titleFontSize;
+  const titleRow = title ? titleSize + 12 + (settings.titleBottomMargin ?? 0) : 0;
+  const top = (horizontal ? 0 : nutOffset) - titleRow;
+  let left = 0;
+  let width = drawnWidth;
+  let bottom = drawnHeight;
 
-  // Move svguitar's horizontal title from beside the nut to its own row.
-  const [x, y, width, height] = (svg.getAttribute("viewBox") ?? "").split(/\s+/).map(Number);
-  if (![x, y, width, height].every(Number.isFinite)) return;
-  const titleHeight = title.getBBox().height + 8;
-  title.setAttribute("x", String(x + width / 2));
-  title.setAttribute("y", String(y - titleHeight / 2));
-  title.setAttribute("text-anchor", "middle");
-  svg.setAttribute("viewBox", `${x} ${y - titleHeight} ${width} ${height + titleHeight}`);
+  if (horizontal) {
+    const widths = tuning.map((text) => text.textContent ? text.getBBox().width : 0);
+    const nativeTuningWidth = widths.filter(Boolean).at(-1) ?? 0;
+    // Reserve the tuning column even when hidden. Wider windows grow the SVG
+    // at the same units per pixel instead of shrinking each chord to fit.
+    left = nutOffset - Math.max(54, Math.max(0, ...widths) + 16);
+    width = Math.max(HORIZONTAL_MINI_VIEWBOX_WIDTH, drawnWidth - nativeTuningWidth - left);
+    tuning.forEach((text) => {
+      text.setAttribute("x", String(nutOffset - 6));
+      text.setAttribute("text-anchor", "end");
+    });
+    svg.setAttribute("width", String(width / HORIZONTAL_MINI_VIEWBOX_WIDTH * miniFrameWidth("horizontal", scale)));
+    svg.style.maxWidth = "100%";
+    svg.style.display = "block";
+  } else if (tuning.length) {
+    // svguitar centers the letters less than half a glyph below the last fret.
+    const offset = (settings.tuningsFontSize ?? MINI_SETTINGS.tuningsFontSize) * 0.72;
+    tuning.forEach((text) => {
+      text.setAttribute("y", String(Number(text.getAttribute("y")) + offset));
+    });
+    svg.querySelector("text.watermark")?.setAttribute("transform", `translate(0 ${offset})`);
+    bottom += offset;
+  }
+
+  svg.setAttribute("viewBox", `${left} ${top} ${width} ${bottom - top}`);
+  const background = svg.querySelector('rect[width="100%"][height="100%"]');
+  background?.setAttribute("x", String(left));
+  background?.setAttribute("y", String(top));
+  if (!title) return;
+
+  const text = document.createElementNS("http://www.w3.org/2000/svg", "text");
+  text.classList.add("title");
+  text.textContent = title;
+  text.setAttribute("x", String(left + width / 2));
+  text.setAttribute("y", String(top + (titleSize + 12) / 2));
+  text.setAttribute("font-family", "system-ui, sans-serif");
+  text.setAttribute("font-size", String(titleSize));
+  text.setAttribute("font-weight", "600");
+  text.setAttribute("fill", settings.color ?? "#0a0a0a");
+  text.setAttribute("text-anchor", "middle");
+  text.setAttribute("dominant-baseline", "central");
+  svg.append(text);
+  const textWidth = text.getBBox().width;
+  if (textWidth > width - 16) text.setAttribute("font-size", String(titleSize * (width - 16) / textWidth));
 }
 
 /**
@@ -99,6 +151,7 @@ export function GuitarChord({
   const fingerTextColor = ui.inputBg;
   const mini = size === "mini";
   const frameOrientation = settings?.orientation ?? orientation;
+  const horizontalMini = mini && frameOrientation === "horizontal";
   const defaultTuning = showTuning && (settings?.strings ?? 6) === 6
     ? STANDARD_GUITAR_TUNING
     : undefined;
@@ -109,7 +162,7 @@ export function GuitarChord({
   // hold for any caller — memoising at the call site is not enough.
   const drawing = {
     chord, frets, settings, color, frameOrientation, lineStyle,
-    mini, showTuning, hideTuning, defaultTuning, fingerTextColor,
+    mini, showTuning, hideTuning, defaultTuning, fingerTextColor, horizontalScale: horizontalMini ? scale : 1,
   };
   const drawKey = drawKeyOf(drawing);
   // The effect runs off `drawKey` alone, so it reads the live props from here
@@ -123,33 +176,38 @@ export function GuitarChord({
     let firstFrame = 0;
     let secondFrame = 0;
     const {
-      chord, frets, settings, color, frameOrientation, lineStyle, mini, hideTuning, defaultTuning, fingerTextColor,
+      chord, frets, settings, color, frameOrientation, lineStyle, mini, hideTuning, defaultTuning, fingerTextColor, horizontalScale,
     } = drawRef.current;
     setPainted(false);
     setFailed(false);
     el.innerHTML = "";
     let drawn = false;
     try {
+      const horizontal = frameOrientation === "horizontal";
+      const drawSettings: ChordSettings = {
+        frets,
+        orientation: horizontal ? Orientation.horizontal : Orientation.vertical,
+        fontFamily: "'DM Sans', system-ui, sans-serif",
+        color,
+        backgroundColor: "transparent",
+        strokeWidth: 2,
+        fretLabelColor: color,
+        tuningsColor: color,
+        ...(mini ? {
+          ...MINI_SETTINGS,
+          fretSize: horizontal ? 1.75 : MINI_SETTINGS.fretSize,
+          tuningsFontSize: Math.max(MINI_SETTINGS.tuningsFontSize, settings?.fingerTextSize ?? 0),
+          fingerTextColor,
+        } : undefined),
+        ...(defaultTuning ? { tuning: defaultTuning } : undefined),
+        ...settings,
+        ...(hideTuning ? { tuning: [] } : undefined),
+      };
       new SVGuitarChord(el)
-        .configure({
-          frets,
-          orientation: frameOrientation === "horizontal" ? Orientation.horizontal : Orientation.vertical,
-          fontFamily: "'DM Sans', system-ui, sans-serif",
-          color,
-          backgroundColor: "transparent",
-          strokeWidth: 2,
-          fretLabelColor: color,
-          tuningsColor: color,
-          ...(mini ? {
-            ...MINI_SETTINGS,
-            fretSize: frameOrientation === "horizontal" ? 2 : MINI_SETTINGS.fretSize,
-            fingerTextColor,
-          } : undefined),
-          ...(defaultTuning ? { tuning: defaultTuning } : undefined),
-          ...settings,
-          ...(hideTuning ? { tuning: [] } : undefined),
-        })
-        .chord(chord)
+        // svguitar uses title width to position horizontal grids. Draw the
+        // mini title in its own row after reserving the open/mute space.
+        .configure(mini ? { ...drawSettings, fixedDiagramPosition: true, title: undefined, titleBottomMargin: 0 } : drawSettings)
+        .chord(mini ? { ...chord, title: "" } : chord)
         .draw();
       if (mini) {
         // svguitar's rectangular barres have a hard-coded black fill.
@@ -158,13 +216,10 @@ export function GuitarChord({
           const fill = chord.barres[index]?.color ?? settings?.fingerColor ?? settings?.color ?? color;
           barre.setAttribute("fill", fill);
         });
+        layoutMiniFrame(el, chord, drawSettings, horizontal, horizontalScale);
       }
-      const horizontal = frameOrientation === "horizontal";
       styleFrameLines(el, horizontal, lineStyle === "handdrawn");
-      if (horizontal) {
-        alignHorizontalFrame(el);
-        if (mini) positionHorizontalMiniTitle(el);
-      }
+      if (horizontal && !mini) alignHorizontalFrame(el);
       drawn = true;
     } catch {
       el.innerHTML = "";
@@ -197,6 +252,7 @@ export function GuitarChord({
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [drawKey]);
 
+  const frameWidth = mini ? miniFrameWidth(frameOrientation, scale) : (frameOrientation === "horizontal" ? 360 : 260) * scale;
   return (
     <div
       className={`bc-guitar-chord${mini ? " bc-guitar-chord--mini" : ""} ${className ?? ""}`.trim()}
@@ -207,8 +263,8 @@ export function GuitarChord({
       data-active-strings={resolvedActiveStrings.join(" ")}
       style={{
         position: "relative",
-        width: "100%",
-        maxWidth: mini ? miniFrameWidth(frameOrientation, scale) : (frameOrientation === "horizontal" ? 360 : 260) * scale,
+        width: horizontalMini ? "fit-content" : "100%",
+        maxWidth: horizontalMini ? "100%" : frameWidth,
         minHeight: painted ? undefined : (mini ? 90 : 160) * scale,
         ...style,
         ["--bc-playback-highlight" as string]: playbackHighlightColor,
@@ -224,16 +280,24 @@ export function GuitarChord({
           to { filter: drop-shadow(0 0 7px var(--bc-playback-highlight)); }
         }
         ${Array.from({ length: 8 }, (_, index) => `
-          .bc-guitar-chord[data-active-strings~="${index}"] .bc-playback-string-${index}:not(.bc-guitar-chord--mini text),
-          .bc-guitar-chord--mini[data-active-strings~="${index}"] :is(.open-string-${index}, .finger-string-${index}):not(text) {
+          .bc-guitar-chord[data-size="full"][data-active-strings~="${index}"] .bc-playback-string-${index} {
             fill: var(--bc-playback-highlight) !important;
             stroke: var(--bc-playback-highlight) !important;
             opacity: 1 !important;
             animation: bc-guitar-note-pulse 0.35s ease-out infinite alternate;
           }
         `).join("")}
+        ${mini ? Array.from({ length: 8 }, (_, index) => `
+          .bc-guitar-chord--mini[data-active-strings~="${index}"] :is(.bc-playback-string-${index}, .open-string-${index}, .finger-string-${index}):not(text) {
+            fill: var(--bc-playback-highlight) !important;
+            stroke: var(--bc-playback-highlight) !important;
+            opacity: 1 !important;
+            animation: bc-guitar-note-pulse 0.35s ease-out infinite alternate;
+          }
+        `).join("") : ""}
         @media (prefers-reduced-motion: reduce) {
           .bc-guitar-chord [class*="bc-playback-string-"] { animation: none !important; }
+          .bc-guitar-chord--mini :is(.open-string, .finger) { animation: none !important; }
         }
       `}</style>
       <div ref={containerRef} className="bc-guitar-chord__canvas" />

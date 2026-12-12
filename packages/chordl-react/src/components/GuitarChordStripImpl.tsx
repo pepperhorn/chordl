@@ -59,7 +59,10 @@ export function GuitarChordStrip({
       style={{ display: "flex", flexWrap: "wrap", gap: 8, alignItems: "flex-start", ...style }}
     >
       {items.map(({ symbol, chord, frets }) => (
-        <div key={symbol} className="bc-guitar-strip__item" style={{ width: miniFrameWidth(orientation, scale), maxWidth: "100%" }}>
+        <div key={symbol} className="bc-guitar-strip__item" style={{
+          width: orientation === "horizontal" && chord ? undefined : miniFrameWidth(orientation, scale),
+          maxWidth: "100%",
+        }}>
           {chord ? (
             <GuitarChord
               chord={chord}
