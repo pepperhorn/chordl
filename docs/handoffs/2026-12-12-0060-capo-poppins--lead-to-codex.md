@@ -50,6 +50,8 @@ None.
 ---
 ## Receiver ack
 
+I’ll add the capo label and pitch offset to the guitar frame, panel, strip and board within T1’s file scope. The diagrams will keep their played shapes and shared grid geometry. I’ll add the Poppins default with caller overrides, verify AC1–AC9, and return the evidence in a draft PR. I have no open questions.
+
 ---
 ## Return (implementer → lead)
 Write it in docs/handoffs/2026-12-12-0060-capo-poppins--codex-to-lead.md.

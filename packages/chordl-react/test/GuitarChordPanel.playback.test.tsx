@@ -3,11 +3,14 @@ import React from "react";
 import { fireEvent, render, waitFor } from "@testing-library/react";
 import { describe, expect, it, vi } from "vitest";
 
+const { played } = vi.hoisted(() => ({ played: vi.fn() }));
+
 vi.mock("../src/audio/usePlaybackTimeline", () => ({
   usePlaybackTimeline: (onActiveChange?: (indices: number[]) => void) => ({
     playing: null,
     stop: vi.fn(),
-    play: async (_notes: unknown[], options: { mode: string }) => {
+    play: async (notes: number[], options: { mode: string }) => {
+      played(notes, options);
       onActiveChange?.(options.mode === "block" ? [0, 1, 2, 3, 4] : [0]);
     },
   }),
@@ -42,6 +45,45 @@ describe("GuitarChordPanel playback", () => {
       notes: [48, 52, 55, 60, 64],
       instrument: "electric_guitar_clean",
     }));
+  });
+
+  it("changes the capo and offsets both the actual playback and reported pitches", async () => {
+    const report = vi.fn();
+    const onCapoChange = vi.fn();
+    const panel = (capo: number) => (
+      <GuitarChordPanel chord="C" capo={capo} onCapoChange={onCapoChange} onPlaybackSpecChange={report} />
+    );
+    const { container, getByRole, rerender } = render(panel(0));
+    const control = getByRole("combobox", { name: "Capo" });
+    const play = getByRole("button", { name: "Play block guitar chord" });
+    fireEvent.click(play);
+    expect(played.mock.lastCall?.[0]).toEqual([48, 52, 55, 60, 64]);
+
+    fireEvent.change(control, { target: { value: "3" } });
+    expect(onCapoChange).toHaveBeenLastCalledWith(3);
+    expect(container.querySelector(".bc-guitar-panel")?.getAttribute("data-capo")).toBe("3");
+    expect(container.querySelector(".bc-guitar-capo-label")?.textContent).toBe("Capo 3");
+    fireEvent.click(play);
+    expect(played.mock.lastCall?.[0]).toEqual([51, 55, 58, 63, 67]);
+    fireEvent.click(getByRole("button", { name: "Play guitar chord low to high" }));
+    expect(played.mock.lastCall?.[0]).toEqual([51, 55, 58, 63, 67]);
+    expect(report).toHaveBeenLastCalledWith({ notes: [51, 55, 58, 63, 67], instrument: "electric_guitar_clean" });
+
+    rerender(panel(12));
+    expect(control).toHaveProperty("value", "12");
+    rerender(panel(0));
+    expect(control).toHaveProperty("value", "0");
+    expect(container.querySelector(".bc-guitar-capo-label")).toBeNull();
+  });
+
+  it.each([0, -1, 13, 2.5, NaN])("keeps original playback pitches for capo %s", (capo) => {
+    const { container, getByRole, queryByRole } = render(
+      <GuitarChordPanel chord="C" capo={capo} showControls={false} showPlayback />,
+    );
+    expect(queryByRole("combobox", { name: "Capo" })).toBeNull();
+    expect(container.querySelector("[data-capo], .bc-guitar-capo-label")).toBeNull();
+    fireEvent.click(getByRole("button", { name: "Play block guitar chord" }));
+    expect(played.mock.lastCall?.[0]).toEqual([48, 52, 55, 60, 64]);
   });
 
   it("uses the dedicated ukulele soundfont for ukulele frames", async () => {

@@ -1,5 +1,5 @@
 import React, { useState, useRef, useEffect } from "react";
-import { PianoKeyboard, PianoChord, StaffNotation, ChordSheet, ProgressionView, GuitarChordStrip, UIThemeProvider, resolveUITheme, resolveProgressionRequest, BRAVURA_GLYPHS, PETALUMA_GLYPHS, encodeChordSheet, decodeChordSheet } from "../src";
+import { PianoKeyboard, PianoChord, StaffNotation, ChordSheet, ProgressionView, GuitarChordPanel, GuitarChordStrip, UIThemeProvider, resolveUITheme, resolveProgressionRequest, BRAVURA_GLYPHS, PETALUMA_GLYPHS, encodeChordSheet, decodeChordSheet } from "../src";
 import type { StaffGlyphSet, ChordSheetData, UIThemeMode } from "../src";
 import { PillGroup } from "./PillGroup";
 
@@ -191,6 +191,7 @@ function ChordSheetDemo({ uiTheme }: { uiTheme: UIThemeMode }) {
 }
 
 const MINI_FRAME_CHORDS = ["G", "B", "C", "Cm"];
+const CAPO_CHORDS = ["G", "C", "D", "Em"];
 
 export default function Examples({ uiTheme }: { uiTheme: UIThemeMode }) {
   return (
@@ -206,6 +207,18 @@ export default function Examples({ uiTheme }: { uiTheme: UIThemeMode }) {
             <GuitarChordStrip chords={MINI_FRAME_CHORDS} showTuning />
             <h3 className="example-label" style={{ marginTop: "1rem" }}>Horizontal with tuning</h3>
             <GuitarChordStrip chords={MINI_FRAME_CHORDS} orientation="horizontal" showTuning />
+          </UIThemeProvider>
+        </section>
+        <section className="glass-card" aria-labelledby="capo-frames-heading" style={{ marginBottom: "1rem" }}>
+          <h2 id="capo-frames-heading">Capo frames</h2>
+          <p className="example-label">Select a shape to hear it with capo 3.</p>
+          <UIThemeProvider value={resolveUITheme(uiTheme)}>
+            <h3 className="example-label">Vertical</h3>
+            <GuitarChordStrip chords={CAPO_CHORDS} capo={3} showPlayback />
+            <h3 className="example-label" style={{ marginTop: "1rem" }}>Horizontal</h3>
+            <GuitarChordStrip chords={CAPO_CHORDS} orientation="horizontal" capo={3} showPlayback />
+            <h3 className="example-label" style={{ marginTop: "1rem" }}>Panel</h3>
+            <GuitarChordPanel chord="G" capo={3} uiTheme={uiTheme} />
           </UIThemeProvider>
         </section>
         <Collapsible title="Define Your Look & Feel">

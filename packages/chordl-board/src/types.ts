@@ -121,6 +121,8 @@ export interface BoardItem {
   frameOrientation?: "vertical" | "horizontal";
   frameLineStyle?: "clean" | "handdrawn";
   frameSize?: "full" | "mini";
+  /** Capo fret (1–12) for a guitar card. Omit or use 0 for no capo. */
+  frameCapo?: number;
   /**
    * Difficulty filter on a chord's alternate shapes — "can I play this yet".
    * Typed loosely (a bare string), like `instrument`, so the board carries no
@@ -155,7 +157,7 @@ export interface BoardItem {
    * names hosted chord content rather than where the card was picked from.
    */
   ref?: BoardItemRef;
-  /** Ordered MIDI pitches for the exact voicing captured in the editor. */
+  /** Ordered MIDI pitches as sounded in the editor, including any frame capo. */
   playbackNotes?: number[];
   playbackInstrument?: string;
   arpeggioBpm?: number;
@@ -172,6 +174,12 @@ export interface BoardItem {
    * cache key, since a break changes nothing about the card's image.
    */
   breakAfter?: boolean;
+}
+
+export function parseFrameCapo(value: unknown): number | undefined {
+  return typeof value === "number" && Number.isInteger(value) && value >= 0 && value <= 12
+    ? value
+    : undefined;
 }
 
 /** A card is a chord unless it explicitly says otherwise. */
