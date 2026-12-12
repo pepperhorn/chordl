@@ -7,7 +7,7 @@
 - **PR:** —
 - **Base commit:** 9e457c6
 - **Port (if running a server):** 5800
-- **Status:** open
+- **Status:** closed
 
 ## Goal
 Add a `capo` option, shown as a "Capo N" label with frames drawn as played (the common song-sheet convention) and sound offset by the capo, through GuitarChord, GuitarChordPanel, GuitarChordStrip and the board; and make all guitar frame text Poppins. Done = spec AC1–AC9 with proof, draft PR open.
