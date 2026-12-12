@@ -31,7 +31,7 @@ it.each([bAtTwo, cm])("draws the $title barre and labels fret $position to the r
   const svg = container.querySelector("svg")!;
   const label = svg.querySelector("text.fret-position")!;
   expect(label.textContent).toBe(`${chord.position}fr`);
-  expect(label.getAttribute("font-family")).toBe("'DM Sans', system-ui, sans-serif");
+  expect(label.getAttribute("font-family")).toBe("Poppins, system-ui, sans-serif");
   const stringXs = [...svg.querySelectorAll("line.bc-frame-string")].map((line) => Number(line.getAttribute("x1")));
   expect(stringXs).toHaveLength(6);
   expect(Number(label.getAttribute("x"))).toBeGreaterThan(Math.max(...stringXs));
@@ -70,8 +70,8 @@ it.each(["vertical", "horizontal"] as const)("sets title typography and clears s
   const title = svg.querySelector("text.title")!;
   const finger = svg.querySelector("text.finger-text")!;
   const tuning = [...svg.querySelectorAll("text.tuning")];
-  expect(title.getAttribute("font-family")).toBe("system-ui, sans-serif");
-  expect(finger.getAttribute("font-family")).toBe("'DM Sans', system-ui, sans-serif");
+  expect(title.getAttribute("font-family")).toBe("Poppins, system-ui, sans-serif");
+  expect(finger.getAttribute("font-family")).toBe("Poppins, system-ui, sans-serif");
   expect(tuning).toHaveLength(6);
   tuning.forEach((letter) => {
     expect(letter.getAttribute("font-family")).toBe(finger.getAttribute("font-family"));

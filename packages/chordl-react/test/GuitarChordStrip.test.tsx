@@ -84,6 +84,7 @@ it("auditions each resolved frame three semitones higher without adding a pill t
     return play.mock.lastCall?.[0] as number[];
   });
   const uncapoed = playAll();
+  expect(uncapoed.every((notes) => notes.length > 0)).toBe(true);
   expect(uncapoed[1]).toEqual([48, 52, 55, 60, 64]);
   rerender(strip(3));
   expect(playAll()).toEqual(uncapoed.map((notes) => notes.map((note) => note + 3)));
