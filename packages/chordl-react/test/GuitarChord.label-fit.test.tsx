@@ -25,11 +25,15 @@ it.each([
     const isTitle = this.textContent === chord.title;
     if (this.tagName !== "text" || (!isTitle && this.textContent !== "12fr")) return getBBox.call(this);
 
-    const poppins = this.getAttribute("font-family")?.startsWith("Poppins");
+    const widths = this.getAttribute("font-family")?.startsWith("Poppins")
+      ? { title: 12, fret: 2.8 }
+      : { title: 8, fret: 1.6 };
     const fontSize = Number(this.getAttribute("font-size"));
-    const width = fontSize * (isTitle ? (poppins ? 12 : 8) : (poppins ? 2.8 : 1.6));
+    const width = fontSize * (isTitle ? widths.title : widths.fret);
     const anchor = this.getAttribute("text-anchor");
-    const x = Number(this.getAttribute("x")) - width * (anchor === "middle" ? 0.5 : anchor === "end" ? 1 : 0);
+    let x = Number(this.getAttribute("x"));
+    if (anchor === "middle") x -= width / 2;
+    if (anchor === "end") x -= width;
     return new DOMRect(x, 0, width, 10);
   });
 
