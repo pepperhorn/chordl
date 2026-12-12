@@ -26,6 +26,8 @@
 - [ ]
 
 ## Verify with
+<!-- Map commands or manual checks to the acceptance criteria. For a changed user journey, name the entry point, role or fixture, and expected end state. Use the project's existing browser runner or preview. -->
+<!-- For a consequential fix or risky behavior change, name the must-not-break behavior and the focused check. List the broken-base or local-fixture setup separately from candidate commands. Say whether both results are required before merge. -->
 ```bash
 ```
 
@@ -45,7 +47,11 @@
 - **PR:** <url>
 - **Commits:** <sha range>
 - **What changed:**
-- **Verification output:** <paste tail>
+- **Proof of done**
+  - <Criterion> — <pass | fail | not run> on <tested SHA and environment> — <check, observed result, and evidence link or output>
+  <!-- One entry per criterion. For click-throughs, include actions, observed end state, and viewport if relevant. Attach a trace or screenshot when useful. A screenshot alone does not prove a transition or persistence. -->
+  <!-- For a must-not-break check, record the command, broken SHA or fixture condition, expected failing assertion and observed failure, then the candidate SHA and passing result. Report any side of the comparison that was not run. -->
+  <!-- For not run, say why. Report partial if required pre-merge proof is missing, or blocked if work cannot proceed. Name any separate staging, live, or device checks still pending. -->
 - **Decisions made:** <anything a reviewer would ask "why?" about; flag any that deserve an ADR>
 - **Out-of-scope issues found:**
 - **Follow-ups:**

@@ -1,5 +1,5 @@
 {
-  "kitVersion": "v3",
+  "kitVersion": "v10",
   "DOCS": "docs",
   "DECISIONS": "docs/decisions",
   "DECISIONS_REL": "decisions",
@@ -13,16 +13,16 @@
   "MERGE": "merge",
   "GBRAIN_PROJECT": "chordl",
   "IMPL_PROVIDER": "codex",
-  "IMPL_MODEL": "gpt-6.1-sol",
+  "IMPL_MODEL": "latest:sol",
   "IMPL_OPTIONS": "{\"reasoningEffort\":\"high\"}",
   "ALT_PROVIDER": "claudeAgent",
-  "ALT_MODEL": "claude-sonnet-5-5",
+  "ALT_MODEL": "latest:sonnet",
   "ALT_OPTIONS": "{\"effort\":\"high\"}",
   "REVIEW_PROVIDER": "claudeAgent",
-  "REVIEW_MODEL": "claude-opus-5-5",
+  "REVIEW_MODEL": "latest:opus",
   "REVIEW_OPTIONS": "{\"effort\":\"high\"}",
   "ALT_REVIEW_PROVIDER": "codex",
-  "ALT_REVIEW_MODEL": "gpt-6.1-sol",
+  "ALT_REVIEW_MODEL": "latest:sol",
   "ALT_REVIEW_OPTIONS": "{\"reasoningEffort\":\"high\"}",
   "AUTO_MERGE": "small",
   "AUTO_MERGE_MAX_LINES": "50",
@@ -31,5 +31,306 @@
   "STOP_MAX_BLOCKS": 3,
   "AUTO_MERGE_EXCLUDE": [
     "docs/handoffs/**"
-  ]
+  ],
+  "LEAD_HARNESS": "any",
+  "context": {
+    "profile": {
+      "claude": {
+        "mcp": [
+          "claude.ai Astro Docs",
+          "claude.ai Canva",
+          "claude.ai Gmail",
+          "claude.ai Google Calendar",
+          "claude.ai Google Drive",
+          "claude.ai Square",
+          "claude.ai Stripe",
+          "claude.ai crf-admin",
+          "claude.ai crf-cms",
+          "claude.ai northwinds-mcp",
+          "claude.ai ph-apps",
+          "claude.ai ph-connect",
+          "claude.ai ph-socials",
+          "claude.ai se-cms",
+          "coolify-hz",
+          "ph-coolify",
+          "ph-madmin"
+        ],
+        "plugins": [],
+        "skills": {
+          "algorithmic-art": "off",
+          "alpha": "off",
+          "artifact-emulator": "off",
+          "autoplan": "off",
+          "benchmark-models": "off",
+          "beta": "off",
+          "brand-guidelines": "off",
+          "browse": "name-only",
+          "built-in-browser": "off",
+          "canary": "off",
+          "canvas-design": "off",
+          "careful": "off",
+          "checkpoint": "off",
+          "chrome-browser": "off",
+          "computer-use": "off",
+          "connect-chrome": "off",
+          "context-restore": "off",
+          "context-save": "off",
+          "cso": "off",
+          "deep-research": "name-only",
+          "design-consultation": "name-only",
+          "design-html": "off",
+          "design-review": "name-only",
+          "design-shotgun": "off",
+          "devex-review": "off",
+          "diagram": "name-only",
+          "directus-flow-tidy": "off",
+          "doc-coauthoring": "off",
+          "document-generate": "off",
+          "document-release": "off",
+          "docx": "off",
+          "freeze": "off",
+          "gmail-marketing-sweep": "off",
+          "google-workspace": "off",
+          "gstack": "off",
+          "gstack-openclaw-ceo-review": "off",
+          "gstack-openclaw-investigate": "off",
+          "gstack-openclaw-office-hours": "off",
+          "gstack-openclaw-retro": "off",
+          "gstack-upgrade": "off",
+          "hackernews-frontpage": "off",
+          "import-memory": "off",
+          "internal-comms": "off",
+          "investigate": "name-only",
+          "ios-clean": "off",
+          "ios-design-review": "off",
+          "ios-fix": "off",
+          "ios-qa": "off",
+          "ios-sync": "off",
+          "job-application-builder": "off",
+          "land-and-deploy": "off",
+          "landing-report": "off",
+          "make-pdf": "off",
+          "mcp-builder": "off",
+          "morning": "off",
+          "office-hours": "off",
+          "open-gstack-browser": "off",
+          "pair-agent": "off",
+          "pdf": "off",
+          "plan-ceo-review": "off",
+          "plan-design-review": "off",
+          "plan-devex-review": "off",
+          "plan-eng-review": "off",
+          "plan-tune": "off",
+          "pptx": "off",
+          "qa": "name-only",
+          "qa-only": "off",
+          "retro": "off",
+          "scrape": "off",
+          "setup-browser-cookies": "off",
+          "setup-deploy": "off",
+          "setup-gbrain": "off",
+          "ship": "off",
+          "shortform-clips": "off",
+          "skillify": "off",
+          "slack-gif-creator": "off",
+          "sync-gbrain": "off",
+          "theme-factory": "off",
+          "unfreeze": "off",
+          "web-artifacts-builder": "off",
+          "xlsx": "off"
+        }
+      },
+      "codex": {
+        "mcp": [
+          "crf-admin",
+          "meta_devtools",
+          "pepperhorn-metadata",
+          "ph-connect",
+          "ph-coolify",
+          "ph-madmin"
+        ],
+        "plugins": []
+      }
+    },
+    "managedClaude": {
+      "deniedMcpServers": [
+        {
+          "serverName": "claude.ai Astro Docs"
+        },
+        {
+          "serverName": "claude.ai Canva"
+        },
+        {
+          "serverName": "claude.ai Gmail"
+        },
+        {
+          "serverName": "claude.ai Google Calendar"
+        },
+        {
+          "serverName": "claude.ai Google Drive"
+        },
+        {
+          "serverName": "claude.ai Square"
+        },
+        {
+          "serverName": "claude.ai Stripe"
+        },
+        {
+          "serverName": "claude.ai crf-admin"
+        },
+        {
+          "serverName": "claude.ai crf-cms"
+        },
+        {
+          "serverName": "claude.ai northwinds-mcp"
+        },
+        {
+          "serverName": "claude.ai ph-apps"
+        },
+        {
+          "serverName": "claude.ai ph-connect"
+        },
+        {
+          "serverName": "claude.ai ph-socials"
+        },
+        {
+          "serverName": "claude.ai se-cms"
+        },
+        {
+          "serverName": "coolify-hz"
+        },
+        {
+          "serverName": "ph-coolify"
+        },
+        {
+          "serverName": "ph-madmin"
+        }
+      ],
+      "deny": [
+        "mcp__claude_ai_Astro_Docs__*",
+        "mcp__claude_ai_Canva__*",
+        "mcp__claude_ai_Gmail__*",
+        "mcp__claude_ai_Google_Calendar__*",
+        "mcp__claude_ai_Google_Drive__*",
+        "mcp__claude_ai_Square__*",
+        "mcp__claude_ai_Stripe__*",
+        "mcp__claude_ai_crf-admin__*",
+        "mcp__claude_ai_crf-cms__*",
+        "mcp__claude_ai_northwinds-mcp__*",
+        "mcp__claude_ai_ph-apps__*",
+        "mcp__claude_ai_ph-connect__*",
+        "mcp__claude_ai_ph-socials__*",
+        "mcp__claude_ai_se-cms__*"
+      ],
+      "plugins": {},
+      "skills": {
+        "algorithmic-art": "off",
+        "alpha": "off",
+        "artifact-emulator": "off",
+        "autoplan": "off",
+        "benchmark-models": "off",
+        "beta": "off",
+        "brand-guidelines": "off",
+        "browse": "name-only",
+        "built-in-browser": "off",
+        "canary": "off",
+        "canvas-design": "off",
+        "careful": "off",
+        "checkpoint": "off",
+        "chrome-browser": "off",
+        "computer-use": "off",
+        "connect-chrome": "off",
+        "context-restore": "off",
+        "context-save": "off",
+        "cso": "off",
+        "deep-research": "name-only",
+        "design-consultation": "name-only",
+        "design-html": "off",
+        "design-review": "name-only",
+        "design-shotgun": "off",
+        "devex-review": "off",
+        "diagram": "name-only",
+        "directus-flow-tidy": "off",
+        "doc-coauthoring": "off",
+        "document-generate": "off",
+        "document-release": "off",
+        "docx": "off",
+        "freeze": "off",
+        "gmail-marketing-sweep": "off",
+        "google-workspace": "off",
+        "gstack": "off",
+        "gstack-openclaw-ceo-review": "off",
+        "gstack-openclaw-investigate": "off",
+        "gstack-openclaw-office-hours": "off",
+        "gstack-openclaw-retro": "off",
+        "gstack-upgrade": "off",
+        "hackernews-frontpage": "off",
+        "import-memory": "off",
+        "internal-comms": "off",
+        "investigate": "name-only",
+        "ios-clean": "off",
+        "ios-design-review": "off",
+        "ios-fix": "off",
+        "ios-qa": "off",
+        "ios-sync": "off",
+        "job-application-builder": "off",
+        "land-and-deploy": "off",
+        "landing-report": "off",
+        "make-pdf": "off",
+        "mcp-builder": "off",
+        "morning": "off",
+        "office-hours": "off",
+        "open-gstack-browser": "off",
+        "pair-agent": "off",
+        "pdf": "off",
+        "plan-ceo-review": "off",
+        "plan-design-review": "off",
+        "plan-devex-review": "off",
+        "plan-eng-review": "off",
+        "plan-tune": "off",
+        "pptx": "off",
+        "qa": "name-only",
+        "qa-only": "off",
+        "retro": "off",
+        "scrape": "off",
+        "setup-browser-cookies": "off",
+        "setup-deploy": "off",
+        "setup-gbrain": "off",
+        "ship": "off",
+        "shortform-clips": "off",
+        "skillify": "off",
+        "slack-gif-creator": "off",
+        "sync-gbrain": "off",
+        "theme-factory": "off",
+        "unfreeze": "off",
+        "web-artifacts-builder": "off",
+        "xlsx": "off"
+      },
+      "created": [
+        [
+          "permissions",
+          "deny"
+        ],
+        [
+          "skillOverrides"
+        ],
+        [
+          "permissions"
+        ],
+        [
+          "deniedMcpServers"
+        ]
+      ]
+    },
+    "managedCodex": {
+      "mcp": {
+        "crf-admin": "http",
+        "meta_devtools": "http",
+        "pepperhorn-metadata": "stdio",
+        "ph-connect": "http",
+        "ph-coolify": "stdio",
+        "ph-madmin": "http"
+      }
+    }
+  }
 }
