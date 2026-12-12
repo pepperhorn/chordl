@@ -101,7 +101,7 @@ export function GuitarChordStrip({
               <div>No shape</div>
             </div>
           )}
-          {showPlayback && chord && position && (
+          {showPlayback && position && (
             <button
               type="button"
               className="bc-guitar-strip__play"

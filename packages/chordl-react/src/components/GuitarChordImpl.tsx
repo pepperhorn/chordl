@@ -223,12 +223,11 @@ export function GuitarChord({
       }
       styleFrameLines(el, horizontal, lineStyle === "handdrawn");
       if (horizontal && !mini) alignHorizontalFrame(el);
-      // svguitar and our layout helpers use glyph bounds to position the grid.
-      // Apply the new default after layout to preserve existing frame geometry.
-      const svgText = el.querySelectorAll<SVGTextElement>("svg text");
-      for (const text of svgText) {
+      // Keep the glyph measurements that svguitar uses to position the grid.
+      const fontFamily = settings?.fontFamily ?? GUITAR_FRAME_FONT;
+      for (const text of el.querySelectorAll("svg text")) {
         if (text.matches(".watermark") && drawSettings.watermarkFontFamily != null) continue;
-        text.setAttribute("font-family", settings?.fontFamily ?? GUITAR_FRAME_FONT);
+        text.setAttribute("font-family", fontFamily);
       }
       drawn = true;
     } catch {
@@ -265,7 +264,7 @@ export function GuitarChord({
   const frameWidth = mini ? miniFrameWidth(frameOrientation, scale) : (frameOrientation === "horizontal" ? 360 : 260) * scale;
   const minHeight = painted ? undefined : (mini ? 90 : 160) * scale;
   const diagram = (
-    <>
+    <div style={{ position: "relative", minHeight: style?.minHeight ?? minHeight }}>
       <div ref={containerRef} className="bc-guitar-chord__canvas" />
       {!painted && (
         <div
@@ -292,7 +291,7 @@ export function GuitarChord({
           ))}
         </div>
       )}
-    </>
+    </div>
   );
   return (
     <div
@@ -343,7 +342,7 @@ export function GuitarChord({
         }
       `}</style>
       {capoFret !== undefined && <CapoLabel capo={capoFret} style={{ textAlign: "center", marginBottom: 6 }} />}
-      <div style={{ position: "relative", minHeight: style?.minHeight ?? minHeight }}>{diagram}</div>
+      {diagram}
     </div>
   );
 }

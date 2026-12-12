@@ -176,6 +176,12 @@ export interface BoardItem {
   breakAfter?: boolean;
 }
 
+export function parseFrameCapo(value: unknown): number | undefined {
+  return typeof value === "number" && Number.isInteger(value) && value >= 0 && value <= 12
+    ? value
+    : undefined;
+}
+
 /** A card is a chord unless it explicitly says otherwise. */
 export function isTextCard(item: BoardItem): boolean {
   return item.kind === "text";

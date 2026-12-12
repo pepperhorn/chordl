@@ -4,7 +4,7 @@ import {
 } from "@pepperhorn/chordl-core";
 import type { PlaybackInstrument } from "@pepperhorn/chordl-core";
 import { noteToMidi } from "@pepperhorn/chordl-react";
-import { isTextCard } from "./types.js";
+import { isTextCard, parseFrameCapo } from "./types.js";
 import type { BoardItem } from "./types.js";
 
 export interface CardPlayback {
@@ -100,8 +100,7 @@ export function resolveCardPlayback(item: BoardItem): CardPlayback | null {
     } else if (parsed.startingDegree != null) {
       return null; // degree the chord does not have — likewise a draw failure
     }
-    const capo = item.display === "guitar" ? item.frameCapo ?? 0 : 0;
-    const pitchOffset = Number.isInteger(capo) && capo >= 1 && capo <= 12 ? capo : 0;
+    const pitchOffset = item.display === "guitar" ? parseFrameCapo(item.frameCapo) ?? 0 : 0;
     const midi = buildMei(notes).playbackNotes.map((n) => noteToMidi(n) + pitchOffset);
     if (!midi.length) return null;
     // See `indicesMatchDiagram`: this stack is the keyboard's, so it indexes

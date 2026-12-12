@@ -140,7 +140,7 @@ export function GuitarChordPanel({
     setPreviousSize(sizeProp);
     setSize(sizeProp);
   }
-  const [capo, setCapo] = useState(() => normalizeCapo(capoProp));
+  const [capo, setCapo] = useState(normalizeCapo(capoProp));
   const [previousCapo, setPreviousCapo] = useState(capoProp);
   if (!Object.is(capoProp, previousCapo)) {
     setPreviousCapo(capoProp);

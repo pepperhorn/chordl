@@ -4,7 +4,7 @@ import { expect, it, vi } from "vitest";
 import { GuitarChord, GuitarChordStrip } from "../src";
 import type { FrameOrientation } from "../src";
 
-const { play } = vi.hoisted(() => ({ play: vi.fn() }));
+const { play } = vi.hoisted(() => ({ play: vi.fn<(notes: number[]) => void>() }));
 vi.mock("../src/audio/usePlaybackTimeline", () => ({
   usePlaybackTimeline: () => ({ play }),
 }));
@@ -81,7 +81,7 @@ it("auditions each resolved frame three semitones higher without adding a pill t
   await waitFor(() => expect(container.querySelector(".bc-guitar-strip[data-chordl-state=ready]")).toBeTruthy());
   const playAll = () => chords.map((symbol) => {
     fireEvent.click(getByRole("button", { name: `Play ${symbol}` }));
-    return play.mock.lastCall?.[0] as number[];
+    return play.mock.lastCall![0];
   });
   const uncapoed = playAll();
   expect(uncapoed.every((notes) => notes.length > 0)).toBe(true);
