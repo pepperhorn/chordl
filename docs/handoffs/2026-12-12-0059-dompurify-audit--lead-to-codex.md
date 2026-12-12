@@ -26,3 +26,7 @@ pnpm audit --prod --audit-level=high
 pnpm build && pnpm lint && pnpm test:run && pnpm --filter @pepperhorn/chordl-react build:site
 ```
 Must-not-break: chordl-board PDF export (jspdf) tests — record they pass on the candidate.
+
+## Receiver ack
+
+I’ll update the locked DOMPurify version under jsPDF to a patched release within its existing range. I’ll capture the production audit before and after, check the lockfile diff, and run the full workspace, packed-board and PDF export checks before opening the draft PR. If the lockfile-only update cannot satisfy the audit, I’ll report the blocker. The 0042 precedent identifies the packed-board check. [GBrain: conversations/claude-code/2026-11-09/claude-code-2a15a4f3]
