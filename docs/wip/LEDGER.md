@@ -11,7 +11,6 @@ Next ID: 0060  (0001–0024 were used before the ledger existed; see orch/0024-*
 
 | K | Title | Status | Waiting on | Owner (provider/model) | Branch | PR | Worktree | T3 task/thread | Spec | Plan | Latest handoff | Updated |
 |---|---|---|---|---|---|---|---|---|---|---|---|---|
-| 0059 | [quick] CI audit: bump dompurify ≥3.5.0 (via chordl-board > jspdf; high advisory, fails CI on main) | merged | ci (verify on main running, background task bcgdhplww; close when it passes) | codex/gpt-6.2-sol | orch/0059-dompurify-audit | [#127](https://github.com/pepperhorn/chordl/pull/127) @46062df | /home/shaun/.t3/worktrees/chordl/t3-9db4058b-827823545e2cde18 | | | [quick](../handoffs/2026-12-12-0059-dompurify-audit--lead-to-codex.md) | 2026-12-12 |
 | 0058 | Mini guitar frames: `size="mini"` on GuitarChord/Panel, optional tuning row, GuitarChordStrip, board `frameSize` | ready | human: Poppins for mini only or full too? then r2 fixes (tuning letters tiny, horizontal frames scale unevenly, B misaligned without X/O row) before merge after 0059 | codex/gpt-6.2-sol | orch/0058-mini-guitar-frames | [#126](https://github.com/pepperhorn/chordl/pull/126) @d2dec7c | /home/shaun/.t3/worktrees/chordl/t3-4305489a-28c51a291870fea1 | — | [spec](../specs/0058-mini-guitar-frames.md) | [plan](../plans/0058-mini-guitar-frames.md) | [return](../handoffs/2026-12-12-0058-mini-guitar-frames--codex-to-lead.md) (on branch) | 2026-12-12 |
 | 0057 | Voicing editor package r2: KeyboardSpeller (text speller, no boards) + FrettedEditor (frames port + tappable diagram) + requestForVoicing / alternativesFor / levelOf (crf-staff 0030 t1; replaces 0056) | dispatched | child thread mcp:launch:804272e2… (crf-staff lead) | codex/gpt-6.1-sol | orch/0057-voicing-editor | — | — | — | crf-staff spec 0030 r2 | crf-staff plan 0030 r2 t1 | [dispatch](../handoffs/2026-11-19-0057-voicing-editor--lead-to-codex.md) | 2026-11-19 |
 | 0053 | [external] crf-chords: upgrade to chordl core 0.6.3 / react 0.5.3 and adapt (SSR guitar placeholder, readiness waits, parser strictness) | proposed | human: hand the handoff to the crf-chords lead (core 0.6.3 + react 0.5.3 published 2026-11-10) | — | | | | | | | [chordl→chords](../handoffs/2026-11-10-adhoc-chordl-upgrade--chordl-lead-to-chords-lead.md) | 2026-11-10 |
@@ -22,6 +21,7 @@ Next ID: 0060  (0001–0024 were used before the ledger existed; see orch/0024-*
 
 | K | Title | PR | Merged | Notes |
 |---|---|---|---|---|
+| 0059 | [quick] CI audit: bump dompurify ≥3.5.0 | [#127](https://github.com/pepperhorn/chordl/pull/127) | 2026-12-12 @ 0e4cc86 | Codex impl (gpt-6.2-sol); Opus r1 approve @46062df. Lockfile only, dompurify 3.4.17→3.5.1 via jspdf. Verify on main passes; audit clean |
 | 0056 | Voicing editor package (r1) — superseded by 0057 | [#124](https://github.com/pepperhorn/chordl/pull/124) (docs only) | 2026-11-17 | Returned blocked (chordl-cards/package.json out of scope); nothing built. Closed 2026-11-19, replaced by 0057. |
 | 0055 | [quick] Close remaining test-budget gaps | [#123](https://github.com/pepperhorn/chordl/pull/123) | 2026-11-10 @ c7f491c | cards asyncUtilTimeout 5000, guitar 30s, five vi.waitFor 1s gaps → 5s (vi.waitFor ignores RTL's setting). Legacy-level 1s theory disproved (5s wait under heavy load). Opus r1 approve; auto-merged (17 lines). Verify on main 2966 |
 | 0052 | Release: chordl-core 0.6.3 + chordl-react 0.5.3 | [#122](https://github.com/pepperhorn/chordl/pull/122) | 2026-11-10 @ b99978d | Published via release tags (runs 42714448779, 42714942893; both PUT 202). core 0.6.3 visible on npm; react 0.5.3 registry read lagging at close. Board 0.2.4 held (0047) |
@@ -84,6 +84,7 @@ Last health scan: 2026-11-09
 
 ## Log
 <!-- One line per status change, newest first: YYYY-MM-DD NNNN old→new — note -->
+- 2026-12-12 0059 merged→closed — verify on main passes (build, lint, tests, site build)
 - 2026-12-12 0059 in-review→merged — #127 @0e4cc86, r1 (claude-opus-5-5) approve @46062df (review 6310179423), CI green; human approved fix-first; audit on main: no known vulnerabilities
 - 2026-12-12 0059 dispatched→in-review — PR #127 @46062df, lockfile only (dompurify 3.5.1), audit high 1→0; review r1 → claude-opus-5-5
 - 2026-12-12 0058 lead browser check (tuning on, Poppins via settings): tuning letters ~9px, horizontal frames scale per-frame (B larger, Cm smaller), B frame sits higher (no X/O row reserved). Proposed r2 fix round to human

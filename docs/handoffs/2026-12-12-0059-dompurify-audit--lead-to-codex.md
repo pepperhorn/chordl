@@ -5,7 +5,7 @@
 - **Ledger:** 0059
 - **Branch:** orch/0059-dompurify-audit · **Worktree:** created by T3
 - **Base commit:** 7179a22
-- **Status:** open
+- **Status:** closed
 
 ## Goal
 CI's `pnpm audit --prod --audit-level=high` fails on main: dompurify 3.4.17 (path `packages__chordl-board>jspdf>dompurify`) has a high advisory, patched in >=3.5.0. jspdf 4.2.1 declares `dompurify: ^3.3.1` (optional), so a lockfile-only update should resolve it (same approach as 0042, PR #109). No `overrides`, no package.json changes unless the lockfile route is impossible — if so, stop and report.
