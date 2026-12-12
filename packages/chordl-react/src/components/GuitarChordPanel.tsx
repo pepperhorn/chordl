@@ -3,7 +3,7 @@ import { GuitarLoading } from "./GuitarLoading";
 import type { CSSProperties } from "react";
 import type { InstrumentId, ExperienceLevel } from "@pepperhorn/chordl-guitar";
 import type { UIThemeMode } from "../config";
-import type { FrameOrientation, FrameLineStyle } from "./GuitarChord";
+import type { FrameOrientation, FrameLineStyle, FrameSize } from "./GuitarChord";
 import type { PlaybackSpecSnapshot } from "../types";
 
 export interface GuitarChordPanelProps {
@@ -15,6 +15,9 @@ export interface GuitarChordPanelProps {
   onOrientationChange?: (orientation: FrameOrientation) => void;
   lineStyle?: FrameLineStyle;
   onLineStyleChange?: (lineStyle: FrameLineStyle) => void;
+  size?: FrameSize;
+  onSizeChange?: (size: FrameSize) => void;
+  showTuning?: boolean;
   /** Fires when the user picks a different instrument, so hosts can persist it. */
   onInstrumentChange?: (instrument: InstrumentId) => void;
   /**

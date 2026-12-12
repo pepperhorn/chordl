@@ -1,6 +1,6 @@
 import React, { forwardRef, useId, useImperativeHandle, useState, useRef, useEffect, useMemo, useCallback } from "react";
 import { GuitarChordPanel, VoicingVariantToggle, ChordQualityPicker, ProgressionView, ListenOverlay, FollowAlongOverlay, isProgressionRequest, parseProgressionRequest, resolveProgressionRequest, BRAVURA_GLYPHS, PETALUMA_GLYPHS, setDefaultGlyphs, prefetchVerovio } from "@pepperhorn/chordl-react";
-import type { PlaybackSpecSnapshot, ExperienceLevel, InstrumentId, UIThemeMode, FrameOrientation, FrameLineStyle } from "@pepperhorn/chordl-react";
+import type { PlaybackSpecSnapshot, ExperienceLevel, InstrumentId, UIThemeMode, FrameOrientation, FrameLineStyle, FrameSize } from "@pepperhorn/chordl-react";
 import { DEFAULT_ARPEGGIO_BPM, DEFAULT_PLAYBACK_HIGHLIGHT_COLOR, MAX_ARPEGGIO_BPM, MIN_ARPEGGIO_BPM, parseChordDescription, resolveChord } from "@pepperhorn/chordl-core";
 import type { TextSize, NoteNameMode } from "@pepperhorn/chordl-core";
 import { boardNoteNameDetails, composeChordDetails, composeOctaveShift, splitChordDetails, withoutBoardNoteNames } from "./editor/chordDetails.js";
@@ -625,6 +625,7 @@ export const BoardEditor = forwardRef<BoardEditorHandle, BoardEditorProps>(funct
   const [guitarPosition, setGuitarPosition] = useState(0);
   const [frameOrientation, setFrameOrientation] = useState<FrameOrientation>("vertical");
   const [frameLineStyle, setFrameLineStyle] = useState<FrameLineStyle>("clean");
+  const [frameSize, setFrameSize] = useState<FrameSize>("full");
   // The piano equivalent, and here for the same reason. A guitar shape is a
   // number into a list of placements; a piano voicing has no such index the
   // card format can hold, so the toggle reports the whole rebuilt chord string
@@ -870,6 +871,7 @@ export const BoardEditor = forwardRef<BoardEditorHandle, BoardEditorProps>(funct
       position: isGuitar ? guitarPosition : undefined,
       frameOrientation: isGuitar ? frameOrientation : undefined,
       frameLineStyle: isGuitar ? frameLineStyle : undefined,
+      frameSize: isGuitar ? frameSize : undefined,
       // Unlike instrument/position, stored unconditionally rather than
       // isGuitar-gated: it's meaningless to the keyboard/staff renderer today,
       // but the piano voicing is expected to read it in a later PR, and a
@@ -885,7 +887,7 @@ export const BoardEditor = forwardRef<BoardEditorHandle, BoardEditorProps>(funct
       ref: pendingRef ?? undefined,
     };
   }, [input, octaveShift, detailsModifiers, title, subheading, footerText,
-      displayMode, guitarInstrument, guitarPosition, frameOrientation, frameLineStyle, pianoVariantNl, level,
+      displayMode, guitarInstrument, guitarPosition, frameOrientation, frameLineStyle, frameSize, pianoVariantNl, level,
       playbackSpec, arpeggioBpm, playbackHighlightColor, pendingRef]);
 
   // A text card is text, and deliberately nothing else: no `nl`, no `display`,
@@ -1122,6 +1124,7 @@ export const BoardEditor = forwardRef<BoardEditorHandle, BoardEditorProps>(funct
     setGuitarPosition(item.position ?? 0);
     setFrameOrientation(item.frameOrientation ?? "vertical");
     setFrameLineStyle(item.frameLineStyle ?? "clean");
+    setFrameSize(item.frameSize ?? "full");
     // A card with no stored level predates the level control entirely — it
     // was drawn under no filter at all, at any display mode (piano cards will
     // read this too, once they start filtering). Level matching is
@@ -1663,6 +1666,8 @@ export const BoardEditor = forwardRef<BoardEditorHandle, BoardEditorProps>(funct
               onOrientationChange={setFrameOrientation}
               lineStyle={frameLineStyle}
               onLineStyleChange={setFrameLineStyle}
+              size={frameSize}
+              onSizeChange={setFrameSize}
               level={level}
               scale={scale}
               uiTheme={uiTheme}

@@ -1,5 +1,9 @@
 # Changelog
 
+## 0.6.0
+
+- Add mini guitar frames, optional tuning labels, and a wrapping `GuitarChordStrip` for chord symbols.
+
 ## 0.5.3
 
 - Expose `StaffNotation` loading/ready/error states through `data-chordl-state`; ready follows SVG injection, and failed requests return to loading on retry (#119).

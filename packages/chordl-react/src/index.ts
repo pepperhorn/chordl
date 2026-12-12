@@ -22,9 +22,11 @@ export { sequenceFromChords, normalizeToDetectorSymbol, pageCount } from "./foll
 export { GuitarChord } from "./components/GuitarChord";
 export { renderMeiToSvg, getVerovioToolkit, prefetchVerovio, prefetchVerovioWhenIdle, isVerovioReady } from "./verovio";
 export type { VerovioFont, RenderMeiOptions } from "./verovio";
-export type { GuitarChordProps, FrameOrientation, FrameLineStyle } from "./components/GuitarChord";
+export type { GuitarChordProps, FrameOrientation, FrameLineStyle, FrameSize } from "./components/GuitarChord";
 export { GuitarChordPanel } from "./components/GuitarChordPanel";
 export type { GuitarChordPanelProps } from "./components/GuitarChordPanel";
+export { GuitarChordStrip } from "./components/GuitarChordStrip";
+export type { GuitarChordStripProps } from "./components/GuitarChordStrip";
 /** Re-exported so consumers can name the types `GuitarChordPanelProps` uses. */
 export type { InstrumentId, ExperienceLevel } from "@pepperhorn/chordl-guitar";
 export type { ChordGroupProps } from "./components/ChordGroup";

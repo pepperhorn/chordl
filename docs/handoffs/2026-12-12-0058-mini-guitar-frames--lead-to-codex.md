@@ -50,6 +50,8 @@ None.
 ---
 ## Receiver ack
 
+I will add mini frames and tuning visibility to the guitar renderer, expose mini frames through the panel and strip, and wire the board card setting. I will compare the default SVG against dispatch base `7879a91`, exercise both preview widths, and record AC1–AC9 evidence. I will work within T1 ownership. No open questions.
+
 ---
 ## Return
 (write in the separate …--codex-to-lead.md)

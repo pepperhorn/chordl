@@ -202,6 +202,7 @@ export function BoardCardContent({
         position={item.position}
         orientation={item.frameOrientation}
         lineStyle={item.frameLineStyle}
+        size={item.frameSize}
         showControls={false}
         showPlayback={false}
         // A fretboard is a tall, narrow graphic and caps at 260*scale, so at the
