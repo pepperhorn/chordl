@@ -92,15 +92,36 @@ function layoutMiniFrame(el: HTMLElement, chord: Chord, settings: ChordSettings,
   text.textContent = title;
   text.setAttribute("x", String(left + width / 2));
   text.setAttribute("y", String(top + (titleSize + 12) / 2));
-  text.setAttribute("font-family", "system-ui, sans-serif");
   text.setAttribute("font-size", String(titleSize));
   text.setAttribute("font-weight", "600");
   text.setAttribute("fill", settings.color ?? "#0a0a0a");
   text.setAttribute("text-anchor", "middle");
   text.setAttribute("dominant-baseline", "central");
   svg.append(text);
-  const textWidth = text.getBBox().width;
-  if (textWidth > width - 16) text.setAttribute("font-size", String(titleSize * (width - 16) / textWidth));
+}
+
+function fitFrameLabels(svg: SVGSVGElement, mini: boolean) {
+  const [left, , width] = svg.getAttribute("viewBox")!.split(/\s+/).map(Number);
+  const right = left + width;
+  for (const label of svg.querySelectorAll<SVGTextElement>("text.title, text.fret-position")) {
+    const { x, width: labelWidth } = label.getBBox();
+    if (!labelWidth) continue;
+
+    let ratio = 1;
+    if (mini && label.matches(".title")) {
+      ratio = (width - 16) / labelWidth;
+    } else {
+      // Keep the anchor fixed as the label shrinks toward it.
+      const anchor = Number(label.getAttribute("x"));
+      const end = x + labelWidth;
+      if (x < left) ratio = (anchor - left) / (anchor - x);
+      if (end > right) ratio = Math.min(ratio, (right - anchor) / (end - anchor));
+    }
+    if (ratio > 0 && ratio < 1) {
+      const fontSize = Number(label.getAttribute("font-size"));
+      label.setAttribute("font-size", String(fontSize * ratio * 0.97));
+    }
+  }
 }
 
 /**
@@ -223,11 +244,18 @@ export function GuitarChord({
       }
       styleFrameLines(el, horizontal, lineStyle === "handdrawn");
       if (horizontal && !mini) alignHorizontalFrame(el);
-      // Keep the glyph measurements that svguitar uses to position the grid.
+      // Keep the grid where svguitar placed it using the legacy font.
+      const svg = el.querySelector("svg")!;
       const fontFamily = settings?.fontFamily ?? GUITAR_FRAME_FONT;
-      for (const text of el.querySelectorAll("svg text")) {
+      for (const text of svg.querySelectorAll("text")) {
         if (text.matches(".watermark") && drawSettings.watermarkFontFamily != null) continue;
         text.setAttribute("font-family", fontFamily);
+      }
+      fitFrameLabels(svg, mini);
+      if (document.fonts?.status === "loading") {
+        void document.fonts.ready.then(() => {
+          if (svg.isConnected) fitFrameLabels(svg, mini);
+        });
       }
       drawn = true;
     } catch {
