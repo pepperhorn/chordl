@@ -5,13 +5,13 @@
 > Waiting on: `child <taskId>` · `review <taskId>` · `ci` · `human: <why>` · `lead: <next action>`. Set it on every status change. A row needs the lead when it starts with `lead`, or when it's empty and Status is dispatched, in-review, changes-requested, ready, or merged. The lead's Stop hook won't let the lead end its turn while any row needs it.
 > Type: normal items have a spec and plan. Quick items have the title prefix `[quick]` (no spec or plan, a short handoff). PRs adopted by `orch-sweep` have the prefix `[pr]`.
 
-Next ID: 0059  (0001–0024 were used before the ledger existed; see orch/0024-* branches; 0027–0031, 0033–0037 also come from the crf-transcribe lead's ledger (/home/shaun/trans); 0037 merged as #105)
+Next ID: 0060  (0001–0024 were used before the ledger existed; see orch/0024-* branches; 0027–0031, 0033–0037 also come from the crf-transcribe lead's ledger (/home/shaun/trans); 0037 merged as #105)
 
 ## Active
 
 | K | Title | Status | Waiting on | Owner (provider/model) | Branch | PR | Worktree | T3 task/thread | Spec | Plan | Latest handoff | Updated |
 |---|---|---|---|---|---|---|---|---|---|---|---|---|
-| 0058 | Mini guitar frames: `size="mini"` on GuitarChord/Panel, optional tuning row, GuitarChordStrip, board `frameSize` | dispatched | lead: delegate | codex/latest:sol | orch/0058-mini-guitar-frames | — | — | — | [spec](../specs/0058-mini-guitar-frames.md) | [plan](../plans/0058-mini-guitar-frames.md) | [dispatch](../handoffs/2026-12-12-0058-mini-guitar-frames--lead-to-codex.md) | 2026-12-12 |
+| 0058 | Mini guitar frames: `size="mini"` on GuitarChord/Panel, optional tuning row, GuitarChordStrip, board `frameSize` | changes-requested | child 0058-impl-r2 (local branch orch/0058-mini-guitar-frames-r2) | codex/gpt-6.2-sol | orch/0058-mini-guitar-frames | [#126](https://github.com/pepperhorn/chordl/pull/126) @d2dec7c | /home/shaun/.t3/worktrees/chordl/t3-4305489a-28c51a291870fea1 | — | [spec](../specs/0058-mini-guitar-frames.md) | [plan](../plans/0058-mini-guitar-frames.md) | [return](../handoffs/2026-12-12-0058-mini-guitar-frames--codex-to-lead.md) (on branch) | 2026-12-12 |
 | 0057 | Voicing editor package r2: KeyboardSpeller (text speller, no boards) + FrettedEditor (frames port + tappable diagram) + requestForVoicing / alternativesFor / levelOf (crf-staff 0030 t1; replaces 0056) | dispatched | child thread mcp:launch:804272e2… (crf-staff lead) | codex/gpt-6.1-sol | orch/0057-voicing-editor | — | — | — | crf-staff spec 0030 r2 | crf-staff plan 0030 r2 t1 | [dispatch](../handoffs/2026-11-19-0057-voicing-editor--lead-to-codex.md) | 2026-11-19 |
 | 0053 | [external] crf-chords: upgrade to chordl core 0.6.3 / react 0.5.3 and adapt (SSR guitar placeholder, readiness waits, parser strictness) | proposed | human: hand the handoff to the crf-chords lead (core 0.6.3 + react 0.5.3 published 2026-11-10) | — | | | | | | | [chordl→chords](../handoffs/2026-11-10-adhoc-chordl-upgrade--chordl-lead-to-chords-lead.md) | 2026-11-10 |
 | 0047 | [external] becreative: PDF readiness must wait for `data-chordl-state="ready"` (needed before publishing chordl-board with 0045-t2) | proposed | human: becreative's lead to schedule (rule in 0045-t2 return handoff, "Downstream becreative readiness"); hold chordl-board publish until it lands | — | | | | | [0045 spec](../specs/0045-load-on-demand.md) | | | 2026-11-10 |
@@ -21,6 +21,7 @@ Next ID: 0059  (0001–0024 were used before the ledger existed; see orch/0024-*
 
 | K | Title | PR | Merged | Notes |
 |---|---|---|---|---|
+| 0059 | [quick] CI audit: bump dompurify ≥3.5.0 | [#127](https://github.com/pepperhorn/chordl/pull/127) | 2026-12-12 @ 0e4cc86 | Codex impl (gpt-6.2-sol); Opus r1 approve @46062df. Lockfile only, dompurify 3.4.17→3.5.1 via jspdf. Verify on main passes; audit clean |
 | 0056 | Voicing editor package (r1) — superseded by 0057 | [#124](https://github.com/pepperhorn/chordl/pull/124) (docs only) | 2026-11-17 | Returned blocked (chordl-cards/package.json out of scope); nothing built. Closed 2026-11-19, replaced by 0057. |
 | 0055 | [quick] Close remaining test-budget gaps | [#123](https://github.com/pepperhorn/chordl/pull/123) | 2026-11-10 @ c7f491c | cards asyncUtilTimeout 5000, guitar 30s, five vi.waitFor 1s gaps → 5s (vi.waitFor ignores RTL's setting). Legacy-level 1s theory disproved (5s wait under heavy load). Opus r1 approve; auto-merged (17 lines). Verify on main 2966 |
 | 0052 | Release: chordl-core 0.6.3 + chordl-react 0.5.3 | [#122](https://github.com/pepperhorn/chordl/pull/122) | 2026-11-10 @ b99978d | Published via release tags (runs 42714448779, 42714942893; both PUT 202). core 0.6.3 visible on npm; react 0.5.3 registry read lagging at close. Board 0.2.4 held (0047) |
@@ -83,6 +84,18 @@ Last health scan: 2026-11-09
 
 ## Log
 <!-- One line per status change, newest first: YYYY-MM-DD NNNN old→new — note -->
+- 2026-12-12 0058 r2 delegated — codex gpt-6.2-sol high, task 0058-impl-r2 (original worktree gone; replacement from origin branch + main merge)
+- 2026-12-12 0058 ready→changes-requested — human: mini chord name uses the full-size frame's font (CardHeading system-ui), not Poppins. r2: font, tuning size, shared horizontal scale, reserved X/O row, r1 nits
+- 2026-12-12 0059 merged→closed — verify on main passes (build, lint, tests, site build)
+- 2026-12-12 0059 in-review→merged — #127 @0e4cc86, r1 (claude-opus-5-5) approve @46062df (review 6310179423), CI green; human approved fix-first; audit on main: no known vulnerabilities
+- 2026-12-12 0059 dispatched→in-review — PR #127 @46062df, lockfile only (dompurify 3.5.1), audit high 1→0; review r1 → claude-opus-5-5
+- 2026-12-12 0058 lead browser check (tuning on, Poppins via settings): tuning letters ~9px, horizontal frames scale per-frame (B larger, Cm smaller), B frame sits higher (no X/O row reserved). Proposed r2 fix round to human
+- 2026-12-12 0059 delegated — codex gpt-6.2-sol high, task 0059-impl-r1
+- 2026-12-12 0059 proposed→dispatched — human: fix audit first, then merge 0058 on green CI; lockfile-only bump
+- 2026-12-12 0059 →proposed — CI audit fails on main: dompurify <3.5.0 (high) via chordl-board>jspdf; blocks green checks for every PR
+- 2026-12-12 0058 in-review→ready — r1 (claude-opus-5-5) approve @d2dec7c, review 6309674038; AC1 snapshot proven on base + broken fixture; CI red only on audit step (same on main) → human
+- 2026-12-12 0058 dispatched→in-review — PR #126 @d2dec7c, AC1–AC9 pass (3043 tests, 3 full-size SVG fixtures match base); react 0.6.0, board 0.3.0; horizontal mini keeps svguitar's fret label above grid; review r1 → claude-opus-5-5 (latest:opus)
+- 2026-12-12 0058 delegated — codex gpt-6.2-sol high (latest:sol), task 0058-impl-r1
 - 2026-12-12 0058 →specced→planned→dispatched — human asked for UG-style mini frames (prop + panel + board + strip; UG layout, our style options, tuning row optional). Kit upgraded v3→v10 same day (c2d24a5)
 - 2026-11-19 0056 blocked→closed, 0057 →dispatched — crf-staff spec 0030 r2 (owner approved): KeyboardSpeller + FrettedEditor; chordl-cards/package.json now in scope. Dispatched by the crf-staff lead.
 - 2026-11-10 0055 in-review→merged→closed — #123 @c7f491c, auto-merged (§5a); verify on main passes, 2966 tests. react 0.5.3 now visible on npm
