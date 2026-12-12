@@ -11,7 +11,6 @@ Next ID: 0060  (0001–0024 were used before the ledger existed; see orch/0024-*
 
 | K | Title | Status | Waiting on | Owner (provider/model) | Branch | PR | Worktree | T3 task/thread | Spec | Plan | Latest handoff | Updated |
 |---|---|---|---|---|---|---|---|---|---|---|---|---|
-| 0058 | Mini guitar frames: `size="mini"` on GuitarChord/Panel, optional tuning row, GuitarChordStrip, board `frameSize` | ready | human: approve merge of #126 @732a1a8 (public API: chordl-react 0.6.0, chordl-board 0.3.0; 864 lines) | codex/gpt-6.2-sol | orch/0058-mini-guitar-frames | [#126](https://github.com/pepperhorn/chordl/pull/126) @732a1a8 | /home/shaun/.t3/worktrees/chordl/t3-00eff1a6-3acf04490ade5b73 (branch orch/0058-mini-guitar-frames-r2) | — | [spec](../specs/0058-mini-guitar-frames.md) | [plan](../plans/0058-mini-guitar-frames.md) | [return](../handoffs/2026-12-12-0058-mini-guitar-frames--codex-to-lead.md) (on branch) | 2026-12-12 |
 | 0057 | Voicing editor package r2: KeyboardSpeller (text speller, no boards) + FrettedEditor (frames port + tappable diagram) + requestForVoicing / alternativesFor / levelOf (crf-staff 0030 t1; replaces 0056) | dispatched | child thread mcp:launch:804272e2… (crf-staff lead) | codex/gpt-6.1-sol | orch/0057-voicing-editor | — | — | — | crf-staff spec 0030 r2 | crf-staff plan 0030 r2 t1 | [dispatch](../handoffs/2026-11-19-0057-voicing-editor--lead-to-codex.md) | 2026-11-19 |
 | 0053 | [external] crf-chords: upgrade to chordl core 0.6.3 / react 0.5.3 and adapt (SSR guitar placeholder, readiness waits, parser strictness) | proposed | human: hand the handoff to the crf-chords lead (core 0.6.3 + react 0.5.3 published 2026-11-10) | — | | | | | | | [chordl→chords](../handoffs/2026-11-10-adhoc-chordl-upgrade--chordl-lead-to-chords-lead.md) | 2026-11-10 |
 | 0047 | [external] becreative: PDF readiness must wait for `data-chordl-state="ready"` (needed before publishing chordl-board with 0045-t2) | proposed | human: becreative's lead to schedule (rule in 0045-t2 return handoff, "Downstream becreative readiness"); hold chordl-board publish until it lands | — | | | | | [0045 spec](../specs/0045-load-on-demand.md) | | | 2026-11-10 |
@@ -21,6 +20,7 @@ Next ID: 0060  (0001–0024 were used before the ledger existed; see orch/0024-*
 
 | K | Title | PR | Merged | Notes |
 |---|---|---|---|---|
+| 0058 | Mini guitar frames (`size="mini"`, `showTuning`, GuitarChordStrip, board `frameSize`) | [#126](https://github.com/pepperhorn/chordl/pull/126) | 2026-12-12 @ 11c2dee | Codex impl (gpt-6.2-sol) r1+r2; Opus r1 approve @d2dec7c, r2 approve @732a1a8 after lead browser check (font, tuning size, shared grid geometry, reserved X/O row). Human approved merge. Mini title = CardHeading system-ui (human). react 0.6.0, board 0.3.0 (unpublished). Verify on main: 3047 tests |
 | 0059 | [quick] CI audit: bump dompurify ≥3.5.0 | [#127](https://github.com/pepperhorn/chordl/pull/127) | 2026-12-12 @ 0e4cc86 | Codex impl (gpt-6.2-sol); Opus r1 approve @46062df. Lockfile only, dompurify 3.4.17→3.5.1 via jspdf. Verify on main passes; audit clean |
 | 0056 | Voicing editor package (r1) — superseded by 0057 | [#124](https://github.com/pepperhorn/chordl/pull/124) (docs only) | 2026-11-17 | Returned blocked (chordl-cards/package.json out of scope); nothing built. Closed 2026-11-19, replaced by 0057. |
 | 0055 | [quick] Close remaining test-budget gaps | [#123](https://github.com/pepperhorn/chordl/pull/123) | 2026-11-10 @ c7f491c | cards asyncUtilTimeout 5000, guitar 30s, five vi.waitFor 1s gaps → 5s (vi.waitFor ignores RTL's setting). Legacy-level 1s theory disproved (5s wait under heavy load). Opus r1 approve; auto-merged (17 lines). Verify on main 2966 |
@@ -81,9 +81,14 @@ Next ID: 0060  (0001–0024 were used before the ledger existed; see orch/0024-*
 | S24 | risk | Note in each test/setup.ts that RTL's asyncUtilTimeout doesn't cover `vi.waitFor`; if legacy-level flakes again, give its lazy-panel wait (~line 49) its own longer timeout | PR #123 review r1 (5833997255) | S | L | review 0055 r1 | new |
 
 Last health scan: 2026-11-09
+| S25 | risk | Mini title shrink-to-fit for long chord names has no test | 0058 r2 review 6310658849 | S | L | review 0058 r2 | new |
+| S26 | risk | Horizontal mini frame drawn while hidden falls back to a fixed tuning-column width; long tuning labels could overlap X/O markers | 0058 r2 review 6310658849 | S | L | review 0058 r2 | new |
+| S27 | improvement | Mini strip shows first stored shape: B = full 6-string barre, Cm = open x31013, unlike UG's common barre shapes. Option: prefer barre/standard shapes in GuitarChordStrip | lookupGuitarChord('B'/'Cm').shapes[0]; lead browser check 2026-12-12 | S | M | lead 2026-12-12 | new |
+| S28 | improvement | Unify chord-name fonts: full/mini names use system-ui (CardHeading.tsx:48), diagram text DM Sans (GuitarChordImpl.tsx), house font is Poppins | grep fontFamily in chordl-react components | S | M | lead 2026-12-12 | new |
 
 ## Log
 <!-- One line per status change, newest first: YYYY-MM-DD NNNN old→new — note -->
+- 2026-12-12 0058 ready→merged→closed — #126 @11c2dee (human approved), pinned to 732a1a8; verify on main passes (3047 tests, site build). npm publish of react 0.6.0 / board 0.3.0 not done
 - 2026-12-12 0058 in-review→ready — r2 (claude-opus-5-5) approve @732a1a8 (review 6310658849), CI green, CLEAN; public API → human. Non-blocking: title shrink-to-fit untested; hidden horizontal frame uses fixed tuning-column width
 - 2026-12-12 0058 changes-requested→in-review — r2 @732a1a8: system-ui title, tuning 13px vs 11px numerals, shared grid geometry (tops/widths equal across G/B/C/Cm), reserved X/O row, r1 nits; 3047 tests; main merged in. Review r2 → claude-opus-5-5
 - 2026-12-12 0058 r2 delegated — codex gpt-6.2-sol high, task 0058-impl-r2 (original worktree gone; replacement from origin branch + main merge)

@@ -6,7 +6,7 @@
 - **Branch:** orch/0058-mini-guitar-frames · **PR:** https://github.com/pepperhorn/chordl/pull/126 (reviewed r1 approve @d2dec7c)
 - **Base commit:** main has moved (0059 dompurify fix merged @0e4cc86); merge or rebase main into your branch so CI's audit step passes
 - **Port:** 5780
-- **Status:** open
+- **Status:** closed
 
 ## Goal
 Fix what the lead's browser check found on the mini frames, and match the full-size frames' chord-name font. Full-size output stays unchanged (AC1 still holds).

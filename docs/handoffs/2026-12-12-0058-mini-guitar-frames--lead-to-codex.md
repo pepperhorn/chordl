@@ -7,7 +7,7 @@
 - **PR:** —
 - **Base commit:** 7879a91
 - **Port (if running a server):** 5780
-- **Status:** open
+- **Status:** closed
 
 ## Goal
 Add a UG-style compact "mini" guitar frame: `size="mini"` on `GuitarChord` and `GuitarChordPanel`, an optional tuning row (`showTuning`), a new exported `GuitarChordStrip` (row of mini frames for a list of symbols), and a `frameSize` card setting in chordl-board. Full-size output must not change.
