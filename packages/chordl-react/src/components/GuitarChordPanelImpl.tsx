@@ -419,7 +419,9 @@ export function GuitarChordPanel({
           setLineStyle(value as FrameLineStyle); onLineStyleChange?.(value as FrameLineStyle);
         } },
         { label: "Frame size", value: size, options: [["full", "Full"], ["mini", "Mini"]], change: (value: string) => {
-          setSize(value as FrameSize); onSizeChange?.(value as FrameSize);
+          const nextSize = value as FrameSize;
+          setSize(nextSize);
+          onSizeChange?.(nextSize);
         } },
       ]).map(({ label, value, options, change }) => (
         <div key={label} role="group" aria-label={label} style={{ display: "flex", gap: 6 }}>

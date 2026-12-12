@@ -36,10 +36,14 @@ export function GuitarChordStrip({
     const strip = stripRef.current;
     if (!strip) return;
     const update = () => {
-      const frames = Array.from(strip.querySelectorAll(".bc-guitar-chord"));
-      const statuses = frames.map((frame) => frame.getAttribute("data-chordl-state"));
+      const statuses = Array.from(strip.querySelectorAll(".bc-guitar-chord"),
+        (frame) => frame.getAttribute("data-chordl-state"));
       // Unresolved symbols render synchronous tiles. Only SVG frames need to paint.
-      setState(statuses.includes("error") ? "error" : statuses.every((status) => status === "ready") ? "ready" : "loading");
+      if (statuses.includes("error")) {
+        setState("error");
+        return;
+      }
+      setState(statuses.every((status) => status === "ready") ? "ready" : "loading");
     };
     update();
     const observer = new MutationObserver(update);

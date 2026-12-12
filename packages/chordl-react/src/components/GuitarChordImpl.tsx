@@ -6,6 +6,7 @@ import { alignHorizontalFrame } from "../frameOrientation";
 import type { ChordSettings } from "svguitar";
 import { DEFAULT_PLAYBACK_HIGHLIGHT_COLOR } from "@pepperhorn/chordl-core";
 import { useUITheme } from "../ui-theme";
+
 let keyCounter = 0;
 
 const MINI_SETTINGS = {
@@ -39,8 +40,7 @@ function positionHorizontalMiniTitle(el: HTMLElement) {
   const title = svg?.querySelector<SVGTextElement>("text.title");
   if (!svg || !title?.textContent) return;
 
-  // svguitar puts the horizontal title beside the nut. Give it a row above
-  // the diagram while leaving the renderer's fret and tuning positions intact.
+  // Move svguitar's horizontal title from beside the nut to its own row.
   const [x, y, width, height] = (svg.getAttribute("viewBox") ?? "").split(/\s+/).map(Number);
   if (![x, y, width, height].every(Number.isFinite)) return;
   const titleHeight = title.getBBox().height + 8;
@@ -107,7 +107,10 @@ export function GuitarChord({
   // Redraw when the drawing would differ, not when a prop object is merely a
   // new instance of the same data. GuitarChord is public API, so this has to
   // hold for any caller — memoising at the call site is not enough.
-  const drawing = { chord, frets, settings, color, frameOrientation, lineStyle, mini, showTuning, hideTuning, defaultTuning, fingerTextColor };
+  const drawing = {
+    chord, frets, settings, color, frameOrientation, lineStyle,
+    mini, showTuning, hideTuning, defaultTuning, fingerTextColor,
+  };
   const drawKey = drawKeyOf(drawing);
   // The effect runs off `drawKey` alone, so it reads the live props from here
   // rather than closing over stale ones.
@@ -151,9 +154,9 @@ export function GuitarChord({
       if (mini) {
         // svguitar's rectangular barres have a hard-coded black fill.
         el.querySelectorAll(".barre").forEach((barre, index) => {
-          if (barre.matches("rect.barre-rectangle")) {
-            barre.setAttribute("fill", chord.barres[index]?.color ?? settings?.fingerColor ?? settings?.color ?? color);
-          }
+          if (!barre.matches("rect.barre-rectangle")) return;
+          const fill = chord.barres[index]?.color ?? settings?.fingerColor ?? settings?.color ?? color;
+          barre.setAttribute("fill", fill);
         });
       }
       const horizontal = frameOrientation === "horizontal";
