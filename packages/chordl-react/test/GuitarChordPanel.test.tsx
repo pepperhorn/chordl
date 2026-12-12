@@ -382,3 +382,22 @@ describe("frame appearance controls", () => {
     expect(container.querySelector(".bc-guitar-chord")?.getAttribute("data-active-strings")).toBe(active);
   });
 });
+
+it("toggles frame size, reports it to the host and follows size prop changes", () => {
+  const onSizeChange = vi.fn();
+  const { container, getByRole, rerender } = render(<GuitarChordPanel chord="C" onSizeChange={onSizeChange} />);
+  const frame = () => container.querySelector(".bc-guitar-chord")!;
+  expect(frame().getAttribute("data-size")).toBe("full");
+  const sizeControl = within(getByRole("group", { name: "Frame size" }));
+  fireEvent.click(sizeControl.getByRole("button", { name: "Mini" }));
+  expect(onSizeChange).toHaveBeenCalledExactlyOnceWith("mini");
+  expect(sizeControl.getByRole("button", { name: "Mini" }).getAttribute("aria-pressed")).toBe("true");
+  expect(frame().getAttribute("data-size")).toBe("mini");
+  expect(frame().querySelector(".tuning")).toBeNull();
+
+  rerender(<GuitarChordPanel chord="C" size="mini" showTuning showControls={false} />);
+  expect(frame().querySelectorAll("text.tuning")).toHaveLength(6);
+  expect(container.querySelector('[aria-label="Frame size"]')).toBeNull();
+  rerender(<GuitarChordPanel chord="C" size="full" showControls={false} />);
+  expect(frame().getAttribute("data-size")).toBe("full");
+});

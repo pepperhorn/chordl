@@ -4,12 +4,17 @@ import type { CSSProperties } from "react";
 import type { Chord, ChordSettings } from "svguitar";
 export type FrameOrientation = "vertical" | "horizontal";
 export type FrameLineStyle = "clean" | "handdrawn";
+export type FrameSize = "full" | "mini";
 
 export interface GuitarChordProps {
   /** Direction of the neck. Defaults to vertical. */
   orientation?: FrameOrientation;
   /** Subtle hand-drawn fret/string lines; labels and note targets stay crisp. */
   lineStyle?: FrameLineStyle;
+  /** Compact or full-size frame. Defaults to full. */
+  size?: FrameSize;
+  /** Show the tuning row. Mini hides it by default; full keeps the supplied tuning. */
+  showTuning?: boolean;
   /** An svguitar Chord (from chordl-guitar's lookupGuitarChord shapes). */
   chord: Chord;
   /** Number of frets to draw (default 5). */

@@ -1,5 +1,5 @@
 import React, { useState, useRef, useEffect } from "react";
-import { PianoKeyboard, PianoChord, StaffNotation, ChordSheet, ProgressionView, resolveProgressionRequest, BRAVURA_GLYPHS, PETALUMA_GLYPHS, encodeChordSheet, decodeChordSheet } from "../src";
+import { PianoKeyboard, PianoChord, StaffNotation, ChordSheet, ProgressionView, GuitarChordStrip, UIThemeProvider, resolveUITheme, resolveProgressionRequest, BRAVURA_GLYPHS, PETALUMA_GLYPHS, encodeChordSheet, decodeChordSheet } from "../src";
 import type { StaffGlyphSet, ChordSheetData, UIThemeMode } from "../src";
 import { PillGroup } from "./PillGroup";
 
@@ -190,9 +190,20 @@ function ChordSheetDemo({ uiTheme }: { uiTheme: UIThemeMode }) {
   );
 }
 
+const MINI_FRAME_CHORDS = ["G", "B", "C", "Cm"];
+
 export default function Examples({ uiTheme }: { uiTheme: UIThemeMode }) {
   return (
       <div className="fade-in fade-in-delay-2">
+        <section className="glass-card" aria-labelledby="mini-frames-heading" style={{ marginBottom: "1rem" }}>
+          <h2 id="mini-frames-heading">Mini frames</h2>
+          <UIThemeProvider value={resolveUITheme(uiTheme)}>
+            <h3 className="example-label">Vertical</h3>
+            <GuitarChordStrip chords={MINI_FRAME_CHORDS} />
+            <h3 className="example-label" style={{ marginTop: "1rem" }}>Horizontal</h3>
+            <GuitarChordStrip chords={MINI_FRAME_CHORDS} orientation="horizontal" />
+          </UIThemeProvider>
+        </section>
         <Collapsible title="Define Your Look & Feel">
           <div className="row" style={{ marginBottom: "1rem" }}>
             <div className="glass-card">

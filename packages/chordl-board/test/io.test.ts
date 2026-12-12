@@ -533,14 +533,25 @@ describe("frame appearance persistence", () => {
     expect(new Set(exported.map((item: { cacheKey: string }) => item.cacheKey)).size).toBe(3);
   });
 
+  it("round-trips frame sizes and includes them in the render cache key", async () => {
+    const legacy = { id: "a", nl: "Am", display: "guitar" as const };
+    const items = [legacy, { ...legacy, id: "b", frameSize: "mini" as const }, { ...legacy, id: "c", frameSize: "full" as const }];
+    const json = await exportBoardJson(board(items));
+    expect(importBoardJson(json).items.map((item) => item.frameSize)).toEqual([undefined, "mini", "full"]);
+    const exported = JSON.parse(json).items;
+    expect(new Set(exported.map((item: { cacheKey: string }) => item.cacheKey)).size).toBe(3);
+    expect(exported[0].renderConfig).not.toHaveProperty("frameSize");
+  });
+
   it("drops unknown appearance values and keeps legacy cards unset", () => {
     const { items } = importBoardJson(rawBoard([
-      { id: "a", nl: "Am", frameOrientation: "diagonal", frameLineStyle: "scribble" },
+      { id: "a", nl: "Am", frameOrientation: "diagonal", frameLineStyle: "scribble", frameSize: "tiny" },
       { id: "b", nl: "C" },
     ]));
     for (const item of items) {
       expect(item.frameOrientation).toBeUndefined();
       expect(item.frameLineStyle).toBeUndefined();
+      expect(item.frameSize).toBeUndefined();
     }
   });
 });

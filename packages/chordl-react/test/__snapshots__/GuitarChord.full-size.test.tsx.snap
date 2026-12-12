@@ -1,0 +1,7 @@
+// Vitest Snapshot v1, https://vitest.dev/guide/snapshot.html
+
+exports[`preserves the full-size SVG for B barre with tuning 1`] = `"494d22ae1dc1bdd0b27ab905538b523c696587d4251438655783e89a7cf53913"`;
+
+exports[`preserves the full-size SVG for horizontal hand-drawn ukulele 1`] = `"1d0dec9a588ad27679e80d6b7142bd2931db439c237634ef537ae4bed004cf68"`;
+
+exports[`preserves the full-size SVG for open G with no settings 1`] = `"aea860c25fadca57b1750a542e5bc97af3c6fb3cb2f0fc2a77029048f3edad64"`;

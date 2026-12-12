@@ -8,7 +8,8 @@ import { GuitarChordPanel } from "../src/components/GuitarChordPanelImpl";
 // panel's contract. Stubbing GuitarChord lets these tests assert exactly what
 // the panel promises — the `frets` value it hands down — without pinning
 // svguitar's DOM shape.
-vi.mock("../src/components/GuitarChordImpl", () => ({
+vi.mock(import("../src/components/GuitarChordImpl"), async (importOriginal) => ({
+  ...await importOriginal(),
   GuitarChord: (props: { frets?: number }) => (
     <div data-testid="mock-guitar-chord" data-frets={props.frets} />
   ),

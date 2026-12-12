@@ -11,8 +11,8 @@ import {
 } from "@pepperhorn/chordl-guitar";
 import type { InstrumentId, ExperienceLevel, SoundingString } from "@pepperhorn/chordl-guitar";
 import { resolveUITheme, UIThemeProvider } from "../ui-theme";
-import { GuitarChord } from "./GuitarChordImpl";
-import type { FrameOrientation, FrameLineStyle } from "./GuitarChord";
+import { fretWindowFor, GuitarChord } from "./GuitarChordImpl";
+import type { FrameOrientation, FrameLineStyle, FrameSize } from "./GuitarChord";
 import { CardHeading, CardFooter } from "./CardHeading";
 import { GuitarPlaybackControls } from "./GuitarPlaybackControls";
 import { ZipExportButton } from "./ZipExportButton";
@@ -25,41 +25,12 @@ import type { Chord } from "svguitar";
 const POSITION_LABELS = "ABCDEFGH";
 
 /**
- * Never draw fewer frets than this, however few the shape needs.
- *
- * A diagram cropped to exactly the frets it uses gives the eye nothing to
- * read the hand against. Most ukulele shapes reach no further than the first
- * fret and drew a single-fret sliver; #52's own measurement found 36 guitar
- * positions in the same state. That design sized the window to the shape on
- * the grounds that a one-fret shape "need not reserve four rows" — true about
- * the space, wrong about what the rows were for. They are the reference.
- *
- * Four is the smallest window that still reads as a piece of a neck, and it
- * is already the ukulele's own default width.
- */
-const MIN_FRET_WINDOW = 4;
-
-/**
  * Instruments that can actually return a shape, in the order a player is most
  * likely to reach for them. `bass4`/`bass5` are deliberately absent: chords-db
  * ships no bass library, so they can only ever answer "no shape found", and an
  * instrument that only disappoints is worse than an absent one.
  */
 const INSTRUMENT_ORDER: InstrumentId[] = ["guitar", "guitar-top3", "ukulele"];
-
-/**
- * Frets to draw for a shape: the window floor (see `MIN_FRET_WINDOW`). Shared
- * by the displayed frame and the hidden frames an "All" export renders, so the
- * two cannot disagree.
- */
-function fretWindowFor(positionFrets: number[], defaultFrets: number): number {
-  const usedFrets = positionFrets.filter((f) => f > 0);
-  // All-open shapes (every string open or muted — ukulele Am7/C6, guitar
-  // Em/D) have no fretted string to floor on. Fall back to the instrument's
-  // own default width rather than 1, which drew a single-fret sliver.
-  const needed = usedFrets.length > 0 ? Math.max(...usedFrets) : defaultFrets;
-  return Math.max(MIN_FRET_WINDOW, needed);
-}
 
 /** Add stable per-string SVG targets without changing the static diagram. */
 function decorateForPlayback(chord: Chord, frets: number[], barres: number[], strings: number): Chord {
@@ -126,6 +97,9 @@ export function GuitarChordPanel({
   onOrientationChange,
   lineStyle: lineStyleProp = "clean",
   onLineStyleChange,
+  size: sizeProp = "full",
+  onSizeChange,
+  showTuning,
   position: positionProp,
   onPositionChange,
   level: levelProp,
@@ -155,6 +129,12 @@ export function GuitarChordPanel({
   if (lineStyleProp !== previousLineStyle) {
     setPreviousLineStyle(lineStyleProp);
     setLineStyle(lineStyleProp);
+  }
+  const [size, setSize] = useState(sizeProp);
+  const [previousSize, setPreviousSize] = useState(sizeProp);
+  if (sizeProp !== previousSize) {
+    setPreviousSize(sizeProp);
+    setSize(sizeProp);
   }
   const resolvedShowPlayback = showPlayback ?? showControls;
   const [internalActiveStrings, setInternalActiveStrings] = useState<number[]>([]);
@@ -438,6 +418,9 @@ export function GuitarChordPanel({
         { label: "Frame lines", value: lineStyle, options: [["clean", "Clean"], ["handdrawn", "Hand drawn"]], change: (value: string) => {
           setLineStyle(value as FrameLineStyle); onLineStyleChange?.(value as FrameLineStyle);
         } },
+        { label: "Frame size", value: size, options: [["full", "Full"], ["mini", "Mini"]], change: (value: string) => {
+          setSize(value as FrameSize); onSizeChange?.(value as FrameSize);
+        } },
       ]).map(({ label, value, options, change }) => (
         <div key={label} role="group" aria-label={label} style={{ display: "flex", gap: 6 }}>
           {options.map(([option, caption]) => (
@@ -538,6 +521,8 @@ export function GuitarChordPanel({
             scale={scale}
             orientation={orientation}
             lineStyle={lineStyle}
+            size={size}
+            showTuning={showTuning}
             frets={Math.max(frets ?? minFrets, minFrets)}
             settings={guitarSettings}
             activeStrings={activeStrings}
@@ -561,6 +546,8 @@ export function GuitarChordPanel({
                     scale={scale}
                     orientation={orientation}
                     lineStyle={lineStyle}
+                    size={size}
+                    showTuning={showTuning}
                     frets={Math.max(frets ?? 0, fretWindowFor(result.positions[i].frets, cfg.frets))}
                     settings={guitarSettings}
                   />
