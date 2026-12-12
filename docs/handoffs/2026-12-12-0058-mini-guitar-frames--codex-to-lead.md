@@ -56,3 +56,50 @@ pnpm dev --port 5780 --strictPort
 ### Open items
 
 GitHub CI, cross-model review, and human merge approval remain with the lead.
+
+## Round 2
+
+Implemented the typography, tuning, geometry, and playback fixes from the [round 2 dispatch](2026-12-12-0058-mini-guitar-frames-r2--lead-to-codex.md). The local branch is `orch/0058-mini-guitar-frames-r2` in `/home/shaun/.t3/worktrees/chordl/t3-00eff1a6-3acf04490ade5b73`. The tested code commit is `b2c82e0dd53f29a40723a75fd7dbd3040f21cf6e`, tree `adbb6593b20ee8a556c801daceff0c6f585e7ebf`. The return commit adds this section only. PR #126 uses the existing remote branch.
+
+### Proof of done
+
+Tests ran on Linux WSL2 6.6.87.2, Node 26.12.0, pnpm 10.32.1, Vitest 4.1.1, and jsdom. The browser check used Chromium 158 at DPR 2 on the Vite dev site at port 5780. I clicked Show examples, opened the Mini frames section, and measured all 16 frames after the four strips reached `ready` and fonts finished loading.
+
+| Round 2 criterion | Result | Evidence |
+| --- | --- | --- |
+| Full-size SVG equality (AC1) | Pass | Open G, B with tuning, and horizontal hand-drawn ukulele match all three snapshots from `7879a91`. The r1 review independently replayed the fixtures on that base and showed all three fail when the base renderer's stroke width changes. [Equality test](../../packages/chordl-react/test/GuitarChord.full-size.test.tsx) · [R1 review](https://github.com/pepperhorn/chordl/pull/126#pullrequestreview-6309674038) |
+| Mini typography | Pass | Vertical and horizontal tests assert `system-ui, sans-serif` for the title and DM Sans for finger and tuning text. The barre-position tests also assert DM Sans for fret labels. Chromium computed those title and finger fonts at both widths. [Mini tests](../../packages/chordl-react/test/GuitarChord.mini.test.tsx) |
+| Tuning size and gap | Pass | Tests check that tuning font size is at least the finger font size and the labels clear the grid or markers. At both widths, tuning text boxes measured 13 CSS px in vertical frames versus 11 px for the numerals, with a 2.54 px gap below the grid. Horizontal boxes measured 14.5 px versus 12 px, with a 13.17–13.18 px gap to the nut edge. |
+| Grid scale and marker reservation | Pass | The geometry tests compare G/B/C/Cm in each orientation with tuning on and off, including marker-free B and a standalone five-fret G. Before the fix, B's vertical grid started at 22.22 px versus 31.43 px for G, C and Cm. Untuned horizontal widths were 98.58, 109.26, 98.96 and 90.43 px, respectively. The candidate measurements are below. [Strip tests](../../packages/chordl-react/test/GuitarChordStrip.test.tsx) |
+| Local verification and GitHub CI | Local pass | Build, lint, all 3,047 tests, site build and test type-checks passed again after orch-deslop. The production audit and packed board consumer check passed too. The branch includes the merge of `origin/main` at `805ded5`, including the DOMPurify lockfile fix. GitHub CI on the pushed head remains a lead gate. [Verification log](/tmp/chordl-0058-r2-verify-final.log) |
+
+Each list below is ordered G, B, C, Cm. Grid tops are measured from the top of each frame, so wrapped rows can be compared. Values are in CSS px.
+
+| Viewport | Orientation and tuning | Grid top | Grid width |
+| --- | --- | --- | --- |
+| 390 px | Vertical, off and on | 28.06 / 28.06 / 28.06 / 28.06 | 57.60 / 57.60 / 57.59 / 57.60 |
+| 390 px | Horizontal, off and on | 35.50 / 35.50 / 35.50 / 35.50 | 90.04 / 90.04 / 90.04 / 90.04 |
+| 1280 px | Vertical, off and on | 28.06 / 28.06 / 28.06 / 28.06 | 57.59 / 57.59 / 57.59 / 57.59 |
+| 1280 px | Horizontal, off and on | 35.50 / 35.50 / 35.50 / 35.50 | 90.04 / 90.04 / 90.04 / 90.04 |
+
+At 390 px, the vertical demo wraps 3+1 and the horizontal demo wraps 2+2. At 1280 px, each strip fits on one row. Fret and string spacing are 11.52 and 11.52 px vertically and 22.40 and 12.80 px horizontally. A standalone horizontal G with the default five frets used a 141.41 px SVG and matched the strip's cell spacing and grid top with tuning on and off. With active strings set in the same browser fixture, full-size targets used `#f59e0b`. Mini open rings and dots also used `#f59e0b`, with white finger numerals.
+
+[390 px screenshot](/home/shaun/.t3/userdata/browser-artifacts/browser-screenshot-localhost-mxjwyia6-5a6f6aff.png) · [1280 px screenshot](/home/shaun/.t3/userdata/browser-artifacts/browser-screenshot-localhost-mxjwys9t-3e7167d1.png) · [Per-frame measurements and playback readback](/tmp/chordl-0058-r2-browser.json)
+
+### Decisions made
+
+- A wider horizontal fret window grows the SVG at the same scale. The tuning and X/O columns stay separate so both labels fit on strings with an open or muted marker.
+- Titles use the CardHeading family and weight. A fixed title row keeps grid position independent of the chord name. Mini frames reserve marker space through svguitar's `fixedDiagramPosition` setting.
+- Restored the four-fret rationale and split the full-size and mini highlight rules. Orch-deslop flattened the title layout and tied custom background positioning to the final viewBox.
+- GBrain context for readiness remains `conversations/claude-code/2026-11-10/claude-code-22251953`. Downstream consumers wait for the render-ready marker.
+
+### Verify with
+
+```bash
+pnpm install --frozen-lockfile
+pnpm build && pnpm lint && pnpm test:run && pnpm --filter @pepperhorn/chordl-react build:site
+pnpm lint:test
+pnpm audit --prod --audit-level=high
+node scripts/verify-board-package.mjs
+pnpm dev --port 5780 --strictPort
+```
