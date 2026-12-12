@@ -85,8 +85,8 @@ Last health scan: 2026-11-09
 | S25 | risk | Mini title shrink-to-fit for long chord names has no test | 0058 r2 review 6310658849 | S | L | review 0058 r2 | new |
 | S26 | risk | Horizontal mini frame drawn while hidden falls back to a fixed tuning-column width; long tuning labels could overlap X/O markers | 0058 r2 review 6310658849 | S | L | review 0058 r2 | new |
 | S27 | improvement | Mini strip shows first stored shape: B = full 6-string barre, Cm = open x31013, unlike UG's common barre shapes. Option: prefer barre/standard shapes in GuitarChordStrip | lookupGuitarChord('B'/'Cm').shapes[0]; lead browser check 2026-12-12 | S | M | lead 2026-12-12 | new |
-| S28 | improvement | Unify chord-name fonts: full/mini names use system-ui (CardHeading.tsx:48), diagram text DM Sans (GuitarChordImpl.tsx), house font is Poppins | grep fontFamily in chordl-react components | S | M | lead 2026-12-12 | new |
-| S29 | Full-size finger numerals are hard to read in dark mode: svguitar default white text on `#eeeeee` dots (pre-exists on main; Opus 0060 r1) | GuitarChordImpl.tsx finger colours; review https://github.com/pepperhorn/chordl/pull/128#pullrequestreview-6311738790 | S | M | open |
+| S28 | improvement | Unify chord-name fonts: full/mini names use system-ui (CardHeading.tsx:48), diagram text DM Sans (GuitarChordImpl.tsx), house font is Poppins | grep fontFamily in chordl-react components | S | M | lead 2026-12-12 | accepted → 0060 |
+| S29 | improvement | Full-size finger numerals hard to read in dark mode: svguitar default white text on `#eeeeee` dots (pre-exists on main) | GuitarChordImpl.tsx finger colours; PR #128 review r1 (6311738790) | S | M | review 0060 r1 | new |
 
 ## Log
 <!-- One line per status change, newest first: YYYY-MM-DD NNNN old→new — note -->
