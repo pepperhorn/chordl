@@ -1,8 +1,10 @@
 import { useEffect, useMemo, useRef, useState } from "react";
-import { INSTRUMENTS, lookupGuitarChord, rootPitchClass, selectForResult } from "@pepperhorn/chordl-guitar";
+import { INSTRUMENTS, lookupGuitarChord, positionToSoundingStrings, rootPitchClass, selectForResult } from "@pepperhorn/chordl-guitar";
 import { fretWindowFor, GuitarChord, miniFrameWidth } from "./GuitarChordImpl";
 import type { GuitarChordStripProps } from "./GuitarChordStrip";
 import { useUITheme } from "../ui-theme";
+import { usePlaybackTimeline } from "../audio/usePlaybackTimeline";
+import { CapoLabel, normalizeCapo } from "./GuitarCapoLabel";
 
 export function GuitarChordStrip({
   chords,
@@ -11,11 +13,15 @@ export function GuitarChordStrip({
   orientation = "vertical",
   lineStyle,
   showTuning,
+  capo,
+  showPlayback = false,
   scale = 1,
   className,
   style,
 }: GuitarChordStripProps) {
   const { tokens } = useUITheme();
+  const capoFret = normalizeCapo(capo);
+  const { play } = usePlaybackTimeline();
   const config = INSTRUMENTS[instrument];
   const items = useMemo(() => [...new Set(chords)].map((symbol) => {
     const result = config && lookupGuitarChord(symbol, instrument);
@@ -23,10 +29,12 @@ export function GuitarChordStrip({
     const index = level
       ? selectForResult(result, config.openMidi, rootPitchClass(symbol), { level }).indices[0] ?? 0
       : 0;
+    const position = result.positions[index];
     return {
       symbol,
       chord: result.shapes[index],
-      frets: fretWindowFor(result.positions[index].frets, config.frets),
+      position,
+      frets: fretWindowFor(position.frets, config.frets),
     };
   }), [chords, config, instrument, level]);
 
@@ -56,12 +64,15 @@ export function GuitarChordStrip({
       ref={stripRef}
       className={`bc-guitar-strip ${className ?? ""}`.trim()}
       data-chordl-state={state}
+      data-capo={capoFret}
       style={{ display: "flex", flexWrap: "wrap", gap: 8, alignItems: "flex-start", ...style }}
     >
-      {items.map(({ symbol, chord, frets }) => (
+      {capoFret !== undefined && <CapoLabel capo={capoFret} style={{ flexBasis: "100%" }} />}
+      {items.map(({ symbol, chord, frets, position }) => (
         <div key={symbol} className="bc-guitar-strip__item" style={{
           width: orientation === "horizontal" && chord ? undefined : miniFrameWidth(orientation, scale),
           maxWidth: "100%",
+          position: "relative",
         }}>
           {chord ? (
             <GuitarChord
@@ -89,6 +100,18 @@ export function GuitarChordStrip({
               {symbol}
               <div>No shape</div>
             </div>
+          )}
+          {showPlayback && chord && position && (
+            <button
+              type="button"
+              className="bc-guitar-strip__play"
+              aria-label={`Play ${symbol}`}
+              onClick={() => {
+                const notes = positionToSoundingStrings(position, config.openMidi).map(({ midi }) => midi + (capoFret ?? 0));
+                void play(notes, { mode: "block", instrument: instrument === "ukulele" ? "ukulele" : "electric_guitar_clean" });
+              }}
+              style={{ position: "absolute", inset: 0, width: "100%", border: 0, background: "transparent", cursor: "pointer" }}
+            />
           )}
         </div>
       ))}

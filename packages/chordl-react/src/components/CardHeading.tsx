@@ -13,6 +13,7 @@ export interface CardHeadingProps {
   /** Muted line below the name. */
   subheading?: string;
   tokens: UIThemeTokens;
+  fontFamily?: string;
   /** Prefix for the emitted class names, e.g. "keyboard" → `bc-keyboard-heading`. */
   variant: string;
   /**
@@ -32,7 +33,7 @@ export interface CardHeadingProps {
  * `title` describes the card ("bar 1 — turnaround"); the chord name is the
  * card's identity and is never replaced by it. With no title the name leads.
  */
-export function CardHeading({ title, chordName, subheading, tokens, variant, classNames }: CardHeadingProps) {
+export function CardHeading({ title, chordName, subheading, tokens, variant, classNames, fontFamily = "system-ui, sans-serif" }: CardHeadingProps) {
   const lead = title ?? chordName;
   const nameLine = title ? chordName : undefined;
   if (!lead && !subheading) return null;
@@ -45,7 +46,7 @@ export function CardHeading({ title, chordName, subheading, tokens, variant, cla
           fontSize: 14,
           fontWeight: 600,
           color: tokens.text,
-          fontFamily: "system-ui, sans-serif",
+          fontFamily,
           marginBottom: nameLine || subheading ? 0 : 4,
         }}>
           {lead}
@@ -57,7 +58,7 @@ export function CardHeading({ title, chordName, subheading, tokens, variant, cla
           fontSize: 11,
           fontWeight: 400,
           color: tokens.textMuted,
-          fontFamily: "system-ui, sans-serif",
+          fontFamily,
           marginBottom: subheading ? 0 : 4,
         }}>
           {nameLine}
@@ -69,7 +70,7 @@ export function CardHeading({ title, chordName, subheading, tokens, variant, cla
           fontSize: 11,
           fontWeight: 400,
           color: tokens.textMuted,
-          fontFamily: "system-ui, sans-serif",
+          fontFamily,
           marginBottom: 4,
         }}>
           {subheading}

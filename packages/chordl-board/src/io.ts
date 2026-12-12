@@ -89,6 +89,7 @@ export async function exportBoardJson(state: BoardState, opts?: { cardStyle?: Bo
       if (it.frameOrientation !== undefined) renderConfig.frameOrientation = it.frameOrientation;
       if (it.frameLineStyle !== undefined) renderConfig.frameLineStyle = it.frameLineStyle;
       if (it.frameSize !== undefined) renderConfig.frameSize = it.frameSize;
+      if (it.display === "guitar" && it.frameCapo) renderConfig.frameCapo = it.frameCapo;
       // Changes the drawn image, and is a snapshot of the host's style, not a stored setting.
       const styleConfig = cardStyleRenderConfig(it, cardStyle);
       if (Object.keys(styleConfig).length > 0) renderConfig.cardStyle = styleConfig;
@@ -312,6 +313,9 @@ export function importBoardJson(text: string): BoardState {
       frameOrientation: raw.frameOrientation === "vertical" || raw.frameOrientation === "horizontal" ? raw.frameOrientation : undefined,
       frameLineStyle: raw.frameLineStyle === "clean" || raw.frameLineStyle === "handdrawn" ? raw.frameLineStyle : undefined,
       frameSize: raw.frameSize === "full" || raw.frameSize === "mini" ? raw.frameSize : undefined,
+      frameCapo: typeof raw.frameCapo === "number" && Number.isInteger(raw.frameCapo) && raw.frameCapo >= 0 && raw.frameCapo <= 12
+        ? raw.frameCapo
+        : undefined,
       level: parseLevel(raw.level),
       playbackNotes: parsePlaybackNotes(raw.playbackNotes),
       playbackInstrument: parsePlaybackInstrument(raw.playbackInstrument),

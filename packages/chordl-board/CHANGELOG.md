@@ -3,6 +3,7 @@
 ## 0.3.0
 
 - Add a saved guitar frame size setting for full and mini frames.
+- Save the guitar card's capo fret and include it in the card label and playback.
 
 ## 0.2.4
 

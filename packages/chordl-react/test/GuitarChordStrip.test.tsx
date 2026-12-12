@@ -1,8 +1,13 @@
 import { lookupGuitarChord } from "@pepperhorn/chordl-guitar";
-import { act, render, waitFor, within } from "@testing-library/react";
+import { act, fireEvent, render, waitFor, within } from "@testing-library/react";
 import { expect, it, vi } from "vitest";
 import { GuitarChord, GuitarChordStrip } from "../src";
 import type { FrameOrientation } from "../src";
+
+const { play } = vi.hoisted(() => ({ play: vi.fn() }));
+vi.mock("../src/audio/usePlaybackTimeline", () => ({
+  usePlaybackTimeline: () => ({ play }),
+}));
 
 it("mounts lazily and becomes ready after the deduped mini frames paint", async () => {
   const { container } = render(<GuitarChordStrip chords={["G", "B", "C", "B", "Cm", "unknown", "G"]} />);
@@ -48,7 +53,7 @@ it.each(["vertical", "horizontal"] as const)("keeps %s mini grids aligned at one
   const { container } = render(
     <>
       <GuitarChordStrip chords={chords} orientation={orientation} />
-      <GuitarChordStrip chords={chords} orientation={orientation} showTuning />
+      <GuitarChordStrip chords={chords} orientation={orientation} capo={3} showTuning />
       <GuitarChord className="lone-frame" chord={g} size="mini" orientation={orientation} frets={5} showTuning />
     </>,
   );
@@ -63,6 +68,26 @@ it.each(["vertical", "horizontal"] as const)("keeps %s mini grids aligned at one
   for (const frame of renderedFrames) expect(gridGeometry(frame, orientation)).toEqual(geometry);
   const loneFrame = container.querySelector<HTMLElement>(".lone-frame[data-chordl-state=ready]")!;
   expect(gridGeometry(loneFrame, orientation).alignment).toEqual(geometry.alignment);
+  const capoStrip = container.querySelector(".bc-guitar-strip[data-capo='3']")!;
+  expect(capoStrip.querySelectorAll(".bc-guitar-capo-label")).toHaveLength(1);
+  expect(capoStrip.firstElementChild?.textContent).toBe("Capo 3");
+  expect(capoStrip.querySelector(".bc-guitar-strip__item .bc-guitar-capo-label")).toBeNull();
+});
+
+it("auditions each resolved frame three semitones higher without adding a pill to the frames", async () => {
+  const chords = ["G", "C", "D", "Em"];
+  const strip = (capo: number) => <GuitarChordStrip chords={chords} capo={capo} showPlayback />;
+  const { container, getByRole, rerender } = render(strip(0));
+  await waitFor(() => expect(container.querySelector(".bc-guitar-strip[data-chordl-state=ready]")).toBeTruthy());
+  const playAll = () => chords.map((symbol) => {
+    fireEvent.click(getByRole("button", { name: `Play ${symbol}` }));
+    return play.mock.lastCall?.[0] as number[];
+  });
+  const uncapoed = playAll();
+  expect(uncapoed[1]).toEqual([48, 52, 55, 60, 64]);
+  rerender(strip(3));
+  expect(playAll()).toEqual(uncapoed.map((notes) => notes.map((note) => note + 3)));
+  expect(container.querySelectorAll(".bc-guitar-capo-label")).toHaveLength(1);
 });
 
 it("returns to loading for newly added frames and applies instrument tuning", async () => {

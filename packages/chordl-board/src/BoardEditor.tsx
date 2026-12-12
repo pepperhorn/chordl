@@ -626,6 +626,7 @@ export const BoardEditor = forwardRef<BoardEditorHandle, BoardEditorProps>(funct
   const [frameOrientation, setFrameOrientation] = useState<FrameOrientation>("vertical");
   const [frameLineStyle, setFrameLineStyle] = useState<FrameLineStyle>("clean");
   const [frameSize, setFrameSize] = useState<FrameSize>("full");
+  const [frameCapo, setFrameCapo] = useState(0);
   // The piano equivalent, and here for the same reason. A guitar shape is a
   // number into a list of placements; a piano voicing has no such index the
   // card format can hold, so the toggle reports the whole rebuilt chord string
@@ -872,6 +873,7 @@ export const BoardEditor = forwardRef<BoardEditorHandle, BoardEditorProps>(funct
       frameOrientation: isGuitar ? frameOrientation : undefined,
       frameLineStyle: isGuitar ? frameLineStyle : undefined,
       frameSize: isGuitar ? frameSize : undefined,
+      frameCapo: isGuitar ? frameCapo || undefined : undefined,
       // Unlike instrument/position, stored unconditionally rather than
       // isGuitar-gated: it's meaningless to the keyboard/staff renderer today,
       // but the piano voicing is expected to read it in a later PR, and a
@@ -887,7 +889,7 @@ export const BoardEditor = forwardRef<BoardEditorHandle, BoardEditorProps>(funct
       ref: pendingRef ?? undefined,
     };
   }, [input, octaveShift, detailsModifiers, title, subheading, footerText,
-      displayMode, guitarInstrument, guitarPosition, frameOrientation, frameLineStyle, frameSize, pianoVariantNl, level,
+      displayMode, guitarInstrument, guitarPosition, frameOrientation, frameLineStyle, frameSize, frameCapo, pianoVariantNl, level,
       playbackSpec, arpeggioBpm, playbackHighlightColor, pendingRef]);
 
   // A text card is text, and deliberately nothing else: no `nl`, no `display`,
@@ -1125,6 +1127,7 @@ export const BoardEditor = forwardRef<BoardEditorHandle, BoardEditorProps>(funct
     setFrameOrientation(item.frameOrientation ?? "vertical");
     setFrameLineStyle(item.frameLineStyle ?? "clean");
     setFrameSize(item.frameSize ?? "full");
+    setFrameCapo(item.frameCapo ?? 0);
     // A card with no stored level predates the level control entirely — it
     // was drawn under no filter at all, at any display mode (piano cards will
     // read this too, once they start filtering). Level matching is
@@ -1668,6 +1671,8 @@ export const BoardEditor = forwardRef<BoardEditorHandle, BoardEditorProps>(funct
               onLineStyleChange={setFrameLineStyle}
               size={frameSize}
               onSizeChange={setFrameSize}
+              capo={frameCapo}
+              onCapoChange={setFrameCapo}
               level={level}
               scale={scale}
               uiTheme={uiTheme}

@@ -3,6 +3,8 @@
 ## 0.6.0
 
 - Add mini guitar frames, optional tuning labels, and a wrapping `GuitarChordStrip` for chord symbols.
+- Add capo labels to guitar frames, a capo control to the panel, and opt-in strip playback. Capo raises playback and exported pitches while the diagram shows the played shape.
+- Default guitar frame text to Poppins when the host loads it.
 
 ## 0.5.3
 

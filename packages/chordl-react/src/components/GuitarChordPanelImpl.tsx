@@ -14,6 +14,7 @@ import { resolveUITheme, UIThemeProvider } from "../ui-theme";
 import { fretWindowFor, GuitarChord } from "./GuitarChordImpl";
 import type { FrameOrientation, FrameLineStyle, FrameSize } from "./GuitarChord";
 import { CardHeading, CardFooter } from "./CardHeading";
+import { GUITAR_FRAME_FONT, normalizeCapo } from "./GuitarCapoLabel";
 import { GuitarPlaybackControls } from "./GuitarPlaybackControls";
 import { ZipExportButton } from "./ZipExportButton";
 import type { ZipExportMode } from "./ZipExportButton";
@@ -23,6 +24,7 @@ import type { Chord } from "svguitar";
 
 
 const POSITION_LABELS = "ABCDEFGH";
+const CAPO_FRETS = Array.from({ length: 13 }, (_, fret) => fret);
 
 /**
  * Instruments that can actually return a shape, in the order a player is most
@@ -99,6 +101,8 @@ export function GuitarChordPanel({
   onLineStyleChange,
   size: sizeProp = "full",
   onSizeChange,
+  capo: capoProp,
+  onCapoChange,
   showTuning,
   position: positionProp,
   onPositionChange,
@@ -136,6 +140,13 @@ export function GuitarChordPanel({
     setPreviousSize(sizeProp);
     setSize(sizeProp);
   }
+  const [capo, setCapo] = useState(() => normalizeCapo(capoProp));
+  const [previousCapo, setPreviousCapo] = useState(capoProp);
+  if (!Object.is(capoProp, previousCapo)) {
+    setPreviousCapo(capoProp);
+    setCapo(normalizeCapo(capoProp));
+  }
+  const pitchOffset = capo ?? 0;
   const resolvedShowPlayback = showPlayback ?? showControls;
   const [internalActiveStrings, setInternalActiveStrings] = useState<number[]>([]);
   const uiCtx = resolveUITheme(uiTheme);
@@ -308,7 +319,7 @@ export function GuitarChordPanel({
     if (!result || displayedIdx === undefined) return [];
     return positionToSoundingStrings(result.positions[displayedIdx], cfg.openMidi);
   }, [cfg.openMidi, displayedIdx, result]);
-  const soundingMidis = soundingStrings.map(({ midi }) => midi);
+  const soundingMidis = soundingStrings.map(({ midi }) => midi + pitchOffset);
   // Controlled value wins, the panel's own playback state is the fallback —
   // the same idiom as `PianoKeyboard`/`StaffNotation`.
   const activeStrings = controlledActiveIndices
@@ -334,7 +345,7 @@ export function GuitarChordPanel({
     const { visible: visibleIdx, idx: shownIdx } = placements;
     const nameOf = (midis: number[]) => midis.map((m) => Note.fromMidiSharps(m));
     const variantFor = (i: number, svgElement: SVGSVGElement | null): ZipVariant => {
-      const midiNotes = positionToSoundingStrings(result.positions[i], cfg.openMidi).map(({ midi }) => midi);
+      const midiNotes = positionToSoundingStrings(result.positions[i], cfg.openMidi).map(({ midi }) => midi + pitchOffset);
       return {
         label: `fret ${result.positions[i].baseFret}`,
         notes: nameOf(midiNotes),
@@ -366,7 +377,7 @@ export function GuitarChordPanel({
     } finally {
       setExportAllFrames(false);
     }
-  }, [cfg.openMidi, label, placements, result]);
+  }, [cfg.openMidi, label, pitchOffset, placements, result]);
 
   useEffect(() => {
     if (soundingMidis.length === 0) return;
@@ -440,6 +451,16 @@ export function GuitarChordPanel({
           ))}
         </div>
       ))}
+      <label className="bc-guitar-capo-control" style={{ alignSelf: "center", fontSize: "0.8rem", color: text }}>
+        Capo{" "}
+        <select value={pitchOffset} onChange={(event) => {
+          const fret = Number(event.currentTarget.value);
+          setCapo(normalizeCapo(fret));
+          onCapoChange?.(fret);
+        }}>
+          {CAPO_FRETS.map((fret) => <option key={fret} value={fret}>{fret || "None"}</option>)}
+        </select>
+      </label>
     </div>
   );
 
@@ -486,6 +507,7 @@ export function GuitarChordPanel({
     <UIThemeProvider value={uiCtx}>
       <div
         className={`bc-guitar-panel ${className ?? ""}`.trim()}
+        data-capo={capo}
         style={{ display: "flex", flexDirection: "column", alignItems: "center", gap: 10, ...style }}
       >
         {/* Shared with the keyboard and staff renderers so a mixed board agrees
@@ -504,6 +526,7 @@ export function GuitarChordPanel({
               subheading={subheading}
               tokens={uiCtx.tokens}
               variant="guitar"
+              fontFamily={GUITAR_FRAME_FONT}
             />
           </div>
         )}
@@ -524,6 +547,7 @@ export function GuitarChordPanel({
             orientation={orientation}
             lineStyle={lineStyle}
             size={size}
+            capo={capo}
             showTuning={showTuning}
             frets={Math.max(frets ?? minFrets, minFrets)}
             settings={guitarSettings}

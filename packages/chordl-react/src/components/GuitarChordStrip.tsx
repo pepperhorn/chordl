@@ -12,6 +12,10 @@ export interface GuitarChordStripProps {
   orientation?: FrameOrientation;
   lineStyle?: FrameLineStyle;
   showTuning?: boolean;
+  /** Capo fret (1–12), shown once above the strip. */
+  capo?: number;
+  /** Let players click or focus and activate a frame to hear its voicing. */
+  showPlayback?: boolean;
   scale?: number;
   className?: string;
   style?: CSSProperties;

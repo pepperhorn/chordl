@@ -13,6 +13,8 @@ export interface GuitarChordProps {
   lineStyle?: FrameLineStyle;
   /** Compact or full-size frame. Defaults to full. */
   size?: FrameSize;
+  /** Capo fret (1–12). Labels the played shape without moving its fingering. */
+  capo?: number;
   /** Show the tuning row. Mini hides it by default; full keeps the supplied tuning. */
   showTuning?: boolean;
   /** An svguitar Chord (from chordl-guitar's lookupGuitarChord shapes). */

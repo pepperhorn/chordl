@@ -98,6 +98,22 @@ describe("GuitarChordPanel zip export", () => {
     expect(wavCalls.map((c) => c.mode)).toEqual(["block", "arpeggio"]);
   });
 
+  it.each(["This", "All"] as const)("exports capo-shifted MIDI and WAV pitches in the %s ZIP", async (mode) => {
+    const { container, rerender } = render(<GuitarChordPanel chord="C" />);
+    await waitFor(() => expect(container.querySelector(".bc-guitar-chord__canvas svg")).not.toBeNull());
+    const base = await exportZip(container, mode);
+    const baseWavs = wavCalls.splice(0);
+    rerender(<GuitarChordPanel chord="C" capo={3} />);
+    const cap = await exportZip(container, mode);
+    const midiFiles = Object.keys(base.zip.files).filter((file) => file.endsWith(".mid"));
+    expect(midiFiles.length).toBeGreaterThan(0);
+    for (const file of midiFiles) {
+      const baseNotes = noteOns(await base.zip.file(file)!.async("uint8array"));
+      expect(noteOns(await cap.zip.file(file)!.async("uint8array"))).toEqual(baseNotes.map((note) => note + 3));
+    }
+    expect(wavCalls).toEqual(baseWavs.map(({ notes, mode }) => ({ notes: notes.map((note) => Number(note) + 3), mode })));
+  });
+
   it("This: writes the ukulele's re-entrant pitches (G4 C4 E4 C5), not a collapsed octave", async () => {
     const { container } = render(<GuitarChordPanel chord="C" instrument="ukulele" />);
     await waitFor(() => expect(container.querySelector(".bc-guitar-chord__canvas svg")).not.toBeNull());

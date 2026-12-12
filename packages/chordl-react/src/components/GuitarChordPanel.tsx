@@ -17,6 +17,9 @@ export interface GuitarChordPanelProps {
   onLineStyleChange?: (lineStyle: FrameLineStyle) => void;
   size?: FrameSize;
   onSizeChange?: (size: FrameSize) => void;
+  /** Capo fret (1–12), or 0 for no capo. The frame still shows the played shape. */
+  capo?: number;
+  onCapoChange?: (capo: number) => void;
   showTuning?: boolean;
   /** Fires when the user picks a different instrument, so hosts can persist it. */
   onInstrumentChange?: (instrument: InstrumentId) => void;

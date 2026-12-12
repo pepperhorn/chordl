@@ -6,6 +6,7 @@ import { alignHorizontalFrame } from "../frameOrientation";
 import type { Chord, ChordSettings } from "svguitar";
 import { DEFAULT_PLAYBACK_HIGHLIGHT_COLOR } from "@pepperhorn/chordl-core";
 import { useUITheme } from "../ui-theme";
+import { CapoLabel, GUITAR_FRAME_FONT, normalizeCapo } from "./GuitarCapoLabel";
 
 let keyCounter = 0;
 
@@ -133,6 +134,7 @@ export function GuitarChord({
   orientation = "vertical",
   lineStyle = "clean",
   size = "full",
+  capo,
   showTuning,
   settings,
   scale = 1,
@@ -150,6 +152,7 @@ export function GuitarChord({
   const color = ui.text ?? "#0a0a0a";
   const fingerTextColor = ui.inputBg;
   const mini = size === "mini";
+  const capoFret = normalizeCapo(capo);
   const frameOrientation = settings?.orientation ?? orientation;
   const horizontalMini = mini && frameOrientation === "horizontal";
   const defaultTuning = showTuning && (settings?.strings ?? 6) === 6
@@ -220,6 +223,13 @@ export function GuitarChord({
       }
       styleFrameLines(el, horizontal, lineStyle === "handdrawn");
       if (horizontal && !mini) alignHorizontalFrame(el);
+      // svguitar and our layout helpers use glyph bounds to position the grid.
+      // Apply the new default after layout to preserve existing frame geometry.
+      const svgText = el.querySelectorAll<SVGTextElement>("svg text");
+      for (const text of svgText) {
+        if (text.matches(".watermark") && drawSettings.watermarkFontFamily != null) continue;
+        text.setAttribute("font-family", settings?.fontFamily ?? GUITAR_FRAME_FONT);
+      }
       drawn = true;
     } catch {
       el.innerHTML = "";
@@ -253,6 +263,37 @@ export function GuitarChord({
   }, [drawKey]);
 
   const frameWidth = mini ? miniFrameWidth(frameOrientation, scale) : (frameOrientation === "horizontal" ? 360 : 260) * scale;
+  const minHeight = painted ? undefined : (mini ? 90 : 160) * scale;
+  const diagram = (
+    <>
+      <div ref={containerRef} className="bc-guitar-chord__canvas" />
+      {!painted && (
+        <div
+          className="chordl-board-card-loading bc-render-loading bc-guitar-chord__loading"
+          data-chordl-state="loading"
+          role="status"
+          aria-label="Rendering chord frame"
+          style={{
+            fontFamily: GUITAR_FRAME_FONT,
+            position: "absolute", inset: 0,
+            display: "flex", alignItems: "center", justifyContent: "center", gap: 6,
+            color: ui.textMuted ?? "#888",
+          }}
+        >
+          {[0, 1, 2].map((index) => (
+            <span
+              key={index}
+              style={{
+                width: 6, height: 6, borderRadius: "50%", background: "currentColor",
+                animation: "bc-render-loading-pulse 0.9s ease-in-out infinite",
+                animationDelay: `${index * 0.15}s`,
+              }}
+            />
+          ))}
+        </div>
+      )}
+    </>
+  );
   return (
     <div
       className={`bc-guitar-chord${mini ? " bc-guitar-chord--mini" : ""} ${className ?? ""}`.trim()}
@@ -260,12 +301,13 @@ export function GuitarChord({
       data-orientation={frameOrientation}
       data-line-style={lineStyle}
       data-size={size}
+      data-capo={capoFret}
       data-active-strings={resolvedActiveStrings.join(" ")}
       style={{
         position: "relative",
         width: horizontalMini ? "fit-content" : "100%",
         maxWidth: horizontalMini ? "100%" : frameWidth,
-        minHeight: painted ? undefined : (mini ? 90 : 160) * scale,
+        minHeight,
         ...style,
         ["--bc-playback-highlight" as string]: playbackHighlightColor,
       }}
@@ -300,32 +342,8 @@ export function GuitarChord({
           .bc-guitar-chord--mini :is(.open-string, .finger) { animation: none !important; }
         }
       `}</style>
-      <div ref={containerRef} className="bc-guitar-chord__canvas" />
-      {!painted && (
-        <div
-          className="chordl-board-card-loading bc-render-loading bc-guitar-chord__loading"
-          data-chordl-state="loading"
-          role="status"
-          aria-label="Rendering chord frame"
-          style={{
-            fontFamily: "Poppins, system-ui, sans-serif",
-            position: "absolute", inset: 0,
-            display: "flex", alignItems: "center", justifyContent: "center", gap: 6,
-            color: ui.textMuted ?? "#888",
-          }}
-        >
-          {[0, 1, 2].map((index) => (
-            <span
-              key={index}
-              style={{
-                width: 6, height: 6, borderRadius: "50%", background: "currentColor",
-                animation: "bc-render-loading-pulse 0.9s ease-in-out infinite",
-                animationDelay: `${index * 0.15}s`,
-              }}
-            />
-          ))}
-        </div>
-      )}
+      {capoFret !== undefined && <CapoLabel capo={capoFret} style={{ textAlign: "center", marginBottom: 6 }} />}
+      <div style={{ position: "relative", minHeight: style?.minHeight ?? minHeight }}>{diagram}</div>
     </div>
   );
 }
