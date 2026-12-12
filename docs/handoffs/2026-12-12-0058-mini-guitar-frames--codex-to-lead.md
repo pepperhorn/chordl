@@ -5,7 +5,7 @@
 - **Ledger:** 0058 · [Spec](../specs/0058-mini-guitar-frames.md) · [Plan, T1](../plans/0058-mini-guitar-frames.md) · [Dispatch](2026-12-12-0058-mini-guitar-frames--lead-to-codex.md)
 - **Branch:** `orch/0058-mini-guitar-frames`
 - **Worktree:** `/home/shaun/.t3/worktrees/chordl/t3-4305489a-28c51a291870fea1`
-- **PR:** Draft on `main`, URL added after creation
+- **PR:** [Draft #126](https://github.com/pepperhorn/chordl/pull/126)
 - **Base commit:** `7879a91cacb05a801748aa883d7df77c7b0978ad`
 - **Port:** 5780
 - **Status:** closed
