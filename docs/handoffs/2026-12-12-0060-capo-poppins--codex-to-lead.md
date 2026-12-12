@@ -51,3 +51,21 @@ pnpm dev --host 0.0.0.0 --port 5800 --strictPort
 ## Open questions
 
 The draft PR awaits CI and cross-model review. The public API change requires the human's merge approval.
+
+## R2 — Fit labels in the final font
+
+Addressed the [review on PR #128](https://github.com/pepperhorn/chordl/pull/128#pullrequestreview-6311738790). Frame titles and fret labels now fit against the SVG bounds after the final font is applied. The mini title keeps its inset, and labels are measured again when an in-flight font load finishes.
+
+### Proof of done
+
+- **Regression** · Four checks on the reviewed renderer `c922236be43731d83707d5ad86f599eeb72283d8` failed as expected in Vitest/jsdom. The full and mini title began at SVG x = −88. The full and mini fret labels extended to 436.36 and 429.57 on 400-unit SVGs. All four checks passed on the R2 code. [Regression test](../../packages/chordl-react/test/GuitarChord.label-fit.test.tsx) · [Baseline result](/tmp/chordl-0060-r2-baseline.log)
+- **Chromium geometry** · Compared `c922236be43731d83707d5ad86f599eeb72283d8` with `514f7693aa738ca7e498410ed45c43906d9455fb` in Chromium 158 at 1280 × 800 and device pixel ratio 2. Loaded the dev site's DM Sans and Poppins faces, rendered `Cmaj7#11(add13)/G` at fret 12, and measured the edges of each label. The full and mini SVGs were identical at the attribute level after excluding the title and fret label font sizes and generated IDs. [Before and after screenshot](/home/shaun/.t3/userdata/browser-artifacts/browser-screenshot-localhost-mxk44hhv-5a1a44fb.png)
+
+| Label | Frame | Clearance on reviewed head | Clearance on R2 |
+| --- | --- | --- | --- |
+| `Cmaj7#11(add13)/G` | Full vertical, 260 CSS px | −25.50 px at each edge | +6.00 px at each edge |
+| `Cmaj7#11(add13)/G` | Mini vertical, 90 CSS px | +5.25 px at each edge | +2.50 px at each edge |
+| `12fr` | Full vertical | −0.39 px at right edge | +1.11 px at right edge |
+| `12fr` | Mini vertical | −0.80 px at right edge | +0.20 px at right edge |
+
+- **Full verification** · Orch-deslop simplified the width and anchor calculations in the test fixture. Workspace build, lint, all 3,080 tests, React site build, and test type-checks passed on `fd63b84c2d407f578b19d4f43d5b7d3f434a4837`. The 0058 full-size SVG fixtures still match the pinned base when the font attributes are restored. [Final verification log](/tmp/chordl-0060-r2-verify-final.log)
